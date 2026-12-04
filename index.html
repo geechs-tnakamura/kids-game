@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ひらがなかず">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#bfe9ff">
+<title>ひらがな と かず であそぼう</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-touch-callout: none; }
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    background: linear-gradient(#bfe9ff, #fff4c9);
+    color: #444; user-select: none;
+  }
+  #app { max-width: 720px; margin: 0 auto; padding: 16px; padding-top: max(16px, env(safe-area-inset-top)); padding-bottom: max(16px, env(safe-area-inset-bottom)); text-align: center; }
+  h1 { font-size: 2rem; margin: 12px 0 4px; color: #ff7a59; }
+  .sub { margin: 0 0 16px; font-size: 1.1rem; }
+  .menu { display: grid; gap: 14px; margin-top: 12px; }
+  .big {
+    font: inherit; font-size: 1.6rem; font-weight: bold; color: #fff;
+    border: none; border-radius: 24px; padding: 22px 12px; cursor: pointer;
+    box-shadow: 0 6px 0 rgba(0,0,0,.18); transition: transform .08s;
+  }
+  .big:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+  .c1 { background: #ff8fa3; } .c2 { background: #5cc8ff; }
+  .c3 { background: #7ed957; } .c4 { background: #ffb347; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .back { font: inherit; font-size: 1.1rem; border: none; background: #fff; border-radius: 16px;
+          padding: 8px 16px; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
+  .stars { font-size: 1.4rem; }
+  .card { background: #fff; border-radius: 28px; padding: 18px; box-shadow: 0 6px 0 rgba(0,0,0,.1); }
+  .question { font-size: 1.4rem; margin: 4px 0 8px; font-weight: bold; }
+  .pic { font-size: 5.5rem; line-height: 1.2; min-height: 7rem; word-break: break-all; }
+  .pic.count { font-size: 3rem; line-height: 1.3; }
+  .moji { font-size: 7rem; font-weight: bold; color: #ff7a59; line-height: 1.1; }
+  .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; margin-top: 14px; }
+  .choice {
+    font: inherit; font-size: 3.2rem; font-weight: bold; background: #fff8e1; color: #444;
+    border: 4px solid #ffd966; border-radius: 22px; padding: 12px 6px; cursor: pointer;
+    box-shadow: 0 5px 0 rgba(0,0,0,.12);
+  }
+  .choice.emoji { font-size: 4rem; }
+  .choice:active { transform: translateY(3px); }
+  .choice.ok { background: #c8f7c5; border-color: #4cd137; }
+  .choice.ng { background: #ffd6d6; border-color: #ff6b6b; animation: shake .3s; }
+  @keyframes shake { 25% { transform: translateX(-8px);} 75% { transform: translateX(8px);} }
+  .msg { min-height: 2.4rem; font-size: 1.6rem; font-weight: bold; margin-top: 10px; color: #ff7a59; }
+  .chart { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  #pad { background: #fffdf0; border: 4px dashed #ffb6c1; border-radius: 20px; width: 100%; max-width: 340px; touch-action: none; }
+  .cell { font: inherit; font-size: 2.2rem; font-weight: bold; background: #fff; border: 3px solid #ffb6c1;
+          border-radius: 16px; padding: 8px 0; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.1); }
+  .cell:active { background: #ffe0e6; transform: translateY(2px); }
+  .cell.blank { visibility: hidden; }
+  .detail { margin-bottom: 12px; }
+  .detail .moji { font-size: 5rem; }
+  .detail .pic { font-size: 4rem; min-height: 0; }
+  .end { font-size: 1.8rem; }
+  .end .pic { font-size: 4rem; }
+  canvas#fx { position: fixed; inset: 0; pointer-events: none; }
+  @media (max-width: 480px) { .moji { font-size: 5.5rem; } .pic { font-size: 4.5rem; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<canvas id="fx"></canvas>
+
+<script>
+// ---------- データ ----------
+// [もじ, ことば, え]
+const H = [
+ ["あ","あり","🐜"],["い","いぬ","🐶"],["う","うさぎ","🐰"],["え","えんぴつ","✏️"],["お","おにぎり","🍙"],
+ ["か","かめ","🐢"],["き","きりん","🦒"],["く","くるま","🚗"],["け","けーき","🍰"],["こ","こあら","🐨"],
+ ["さ","さかな","🐟"],["し","しか","🦌"],["す","すいか","🍉"],["せ","せかい","🌏"],["そ","そら","☁️"],
+ ["た","たこ","🐙"],["ち","ちーず","🧀"],["つ","つき","🌙"],["て","てぶくろ","🧤"],["と","とり","🐦"],
+ ["な","なす","🍆"],["に","にんじん","🥕"],["ぬ","ぬいぐるみ","🧸"],["ね","ねこ","🐱"],["の","のーと","📓"],
+ ["は","はな","🌸"],["ひ","ひこうき","✈️"],["ふ","ふね","🚢"],["へ","へび","🐍"],["ほ","ほし","⭐"],
+ ["ま","まど","🪟"],["み","みかん","🍊"],["む","むし","🐛"],["め","めがね","👓"],["も","もも","🍑"],
+ ["や","やま","⛰️"],["ゆ","ゆき","⛄"],["よ","よっと","⛵"],
+ ["ら","らいおん","🦁"],["り","りんご","🍎"],["る","るーぺ","🔍"],["れ","れもん","🍋"],["ろ","ろけっと","🚀"],
+ ["わ","わに","🐊"],["を","ほんを よむ","📖"],["ん","ぱん","🍞"]
+];
+const CHART_ROWS = [
+ ["あ","い","う","え","お"],["か","き","く","け","こ"],["さ","し","す","せ","そ"],["た","ち","つ","て","と"],
+ ["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],["ま","み","む","め","も"],["や","","ゆ","","よ"],
+ ["ら","り","る","れ","ろ"],["わ","","を","","ん"]
+];
+const NUM_READ = ["ぜろ","いち","に","さん","よん","ご","ろく","なな","はち","きゅう","じゅう"];
+const COUNT_ITEMS = ["🍎","🍓","🐟","⭐","🐥","🍪","🚗","🌸","🎈","🐱"];
+
+// ---------- ユーティリティ ----------
+const $app = document.getElementById("app");
+const rand = n => Math.floor(Math.random() * n);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function speak(text) {
+  try {
+    if (!("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ja-JP"; u.rate = 0.8; u.pitch = 1.2;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+let ac;
+function tone(freqs, dur = 0.12, type = "sine") {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    let t = ac.currentTime;
+    freqs.forEach(f => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type; o.frequency.value = f; o.connect(g); g.connect(ac.destination);
+      g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.start(t); o.stop(t + dur); t += dur;
+    });
+  } catch (e) {}
+}
+const sndOk = () => tone([660, 880, 1100]);
+const sndNg = () => tone([220, 180], 0.15, "triangle");
+
+// 紙ふぶき
+const cv = document.getElementById("fx"), cx = cv.getContext("2d");
+let parts = [], anim = false;
+function resize() { cv.width = innerWidth; cv.height = innerHeight; }
+addEventListener("resize", resize); resize();
+function confetti() {
+  for (let i = 0; i < 80; i++) parts.push({
+    x: innerWidth / 2, y: innerHeight / 2.5, vx: (Math.random() - .5) * 14, vy: -Math.random() * 12 - 3,
+    s: 6 + Math.random() * 8, c: `hsl(${rand(360)},90%,60%)`, life: 70 + rand(30)
+  });
+  if (!anim) { anim = true; loop(); }
+}
+function loop() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .5; p.life--; cx.fillStyle = p.c; cx.fillRect(p.x, p.y, p.s, p.s); });
+  parts = parts.filter(p => p.life > 0);
+  if (parts.length) requestAnimationFrame(loop); else { anim = false; cx.clearRect(0, 0, cv.width, cv.height); }
+}
+
+// ---------- 画面 ----------
+function menu() {
+  speechSynthesis && speechSynthesis.cancel();
+  $app.innerHTML = `
+    <h1>ひらがな と かず</h1>
+    <p class="sub">あそびたい ものを おしてね</p>
+    <div class="menu">
+      <button class="big c1" data-go="chart">🔤 ひらがな ひょう</button>
+      <button class="big c4" data-go="trace">✏️ なぞりがき</button>
+      <button class="big c2" data-go="quiz">🐶 ひらがな クイズ</button>
+      <button class="big c3" data-go="count">🍎 かずを かぞえよう</button>
+      <button class="big c4" data-go="compare">⚖️ どっちが おおい？</button>
+      <button class="big c1" data-go="add">➕ たしざん</button>
+      <button class="big c2" data-go="sub">➖ ひきざん</button>
+    </div>`;
+  $app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => (b.dataset.go === "chart" ? chart() : b.dataset.go === "trace" ? traceMode() : levelSelect(b.dataset.go)));
+}
+
+function frame(inner, stars) {
+  return `<div class="top"><button class="back" id="back">← もどる</button><div class="stars">${stars === undefined ? "" : "⭐".repeat(stars)}</div></div>${inner}`;
+}
+
+// ひらがなひょう
+function chart() {
+  $app.innerHTML = frame(`
+    <div class="card detail" id="detail"><div class="question">もじを おしてね</div></div>
+    <div class="chart">${CHART_ROWS.flat().map(c => c ? `<button class="cell" data-c="${c}">${c}</button>` : `<span class="cell blank"></span>`).join("")}</div>`);
+  document.getElementById("back").onclick = menu;
+  $app.querySelectorAll(".cell[data-c]").forEach(b => b.onclick = () => {
+    const h = H.find(x => x[0] === b.dataset.c);
+    document.getElementById("detail").innerHTML = `<div class="moji">${h[0]}</div><div class="pic">${h[2]}</div><div class="question">${h[0]} は ${h[1]}</div>`;
+    speak(h[0] === "を" ? "を" : h[1]);
+  });
+}
+
+// クイズ共通
+let S;
+const TOTAL = 10;
+function startQuiz(kind, lv) {
+  S = { kind, lv, n: 0, score: 0, locked: false };
+  next();
+}
+function next() {
+  if (S.n >= TOTAL) return finish();
+  S.n++; S.locked = false;
+  ({ quiz: qHira, count: qCount, compare: qCompare, add: qCalc, sub: qCalc })[S.kind]();
+  document.getElementById("back").onclick = menu;
+}
+function render(question, pic, choices, answer, say, cls = "") {
+  $app.innerHTML = frame(`
+    <div class="card">
+      <div class="question">${S.n} / ${TOTAL}　${question}</div>
+      <div class="pic ${cls}" id="pic">${pic}</div>
+      <div class="choices">${choices.map(c => `<button class="choice ${/^[぀-ゟ0-9]+$/.test(c) ? "" : "emoji"}" data-v="${c}">${c}</button>`).join("")}</div>
+      <div class="msg" id="msg"></div>
+    </div>`, S.score);
+  document.getElementById("pic").onclick = () => say && speak(say);
+  say && setTimeout(() => speak(say), 250);
+  $app.querySelectorAll(".choice").forEach(b => b.onclick = () => answerTap(b, answer));
+}
+function answerTap(b, answer) {
+  if (S.locked) return;
+  const msg = document.getElementById("msg");
+  if (b.dataset.v === String(answer)) {
+    S.locked = true; S.score++;
+    b.classList.add("ok"); sndOk(); confetti();
+    const praise = ["せいかい！","すごい！","やったね！","てんさい！","ぴんぽーん！"][rand(5)];
+    msg.textContent = praise; speak(praise);
+    setTimeout(next, 1400);
+  } else {
+    b.classList.add("ng"); sndNg();
+    msg.textContent = "もういちど！";
+    setTimeout(() => b.classList.remove("ng"), 400);
+  }
+}
+
+// ---------- もんだい ----------
+const SIM = {"ぬ":"めね","め":"ぬれ","ね":"れわぬ","れ":"ねわ","わ":"れね","は":"ほま","ほ":"はま","ま":"はほ","る":"ろ","ろ":"る","い":"り","り":"い","こ":"に","に":"こ","さ":"きち","き":"さ","あ":"お","お":"あ","す":"む","む":"す","た":"な","な":"た","く":"へ","へ":"く","ち":"さ","う":"ら","ら":"う","つ":"し","し":"つ","ゆ":"よ","よ":"ゆ","も":"せ","せ":"も","て":"で"};
+function grp(e, n) { let s = ""; for (let i = 1; i <= n; i++) { s += e; if (i % 5 === 0 && i < n) s += "<br>"; } return s; }
+function numChoices(ans, k, min, max, near) {
+  const s = new Set([ans]);
+  if (near) shuffle([-2, -1, 1, 2]).forEach(d => { if (s.size < k && ans + d >= min && ans + d <= max) s.add(ans + d); });
+  let g = 0; while (s.size < k && g++ < 200) s.add(min + rand(max - min + 1));
+  return shuffle([...s]).map(String);
+}
+function hiraChoices(ans, k, similar) {
+  const all = H.map(h => h[0]).filter(c => c !== "を");
+  const s = [];
+  if (similar) (SIM[ans] || "").split("").forEach(c => { if (s.length < k - 1 && all.includes(c) && c !== ans) s.push(c); });
+  const rest = shuffle(all.filter(c => c !== ans && !s.includes(c)));
+  while (s.length < k - 1) s.push(rest.pop());
+  return shuffle([ans, ...s]);
+}
+
+// ひらがなクイズ
+function qHira() {
+  const lv = S.lv;
+  if (lv === 3) { // ことばの □ にはいる もじ
+    const cand = H.filter(h => !h[1].includes(" ") && h[1].length >= 2);
+    const t = cand[rand(cand.length)];
+    const ok = [...t[1]].map((c, i) => i).filter(i => H.some(h => h[0] === t[1][i]));
+    const pos = ok[rand(ok.length)], ans = t[1][pos];
+    const shown = [...t[1]].map((c, i) => i === pos ? "□" : c).join(" ");
+    render("□に はいる もじは？", `${t[2]}<div class="moji" style="font-size:3rem">${shown}</div>`, hiraChoices(ans, 4, true), ans, t[1]);
+    return;
+  }
+  const target = H[rand(H.length)];
+  if (lv === 2 && Math.random() < 0.4) { // もじを みて、えを えらぶ
+    const emo = shuffle([target, ...shuffle(H.filter(h => h !== target)).slice(0, 2)]).map(h => h[2]);
+    render(`「${target[0]}」から はじまる えは どれ？`, `<span class="moji">${target[0]}</span>`, emo, target[2], target[0]);
+  } else {
+    render("はじめの もじは どれ？", target[2], hiraChoices(target[0], lv === 1 ? 3 : 4, lv === 2), target[0], target[1]);
+  }
+}
+
+// かぞえよう
+function qCount() {
+  const [lo, hi, k] = [[1, 10, 3], [8, 15, 4], [12, 20, 4]][S.lv - 1];
+  const n = lo + rand(hi - lo + 1), item = COUNT_ITEMS[rand(COUNT_ITEMS.length)];
+  render("いくつ あるかな？", grp(item, n), numChoices(n, k, 1, hi + 2, S.lv > 1), n, "いくつ あるかな", "count");
+}
+
+// どっちが おおい
+function qCompare() {
+  const [lo, hi, minD, maxD] = [[1, 10, 3, 9], [1, 15, 2, 14], [5, 20, 1, 1]][S.lv - 1];
+  let a, b;
+  do { a = lo + rand(hi - lo + 1); b = lo + rand(hi - lo + 1); } while (Math.abs(a - b) < minD || Math.abs(a - b) > maxD);
+  const item = COUNT_ITEMS[rand(COUNT_ITEMS.length)];
+  const pic = `<div>${grp(item, a)}</div><div style="font-size:1.4rem;margin:6px">VS</div><div>${grp(item, b)}</div>`;
+  render("どっちが おおいかな？（うえ か した）", pic, ["うえ", "した"], a > b ? "うえ" : "した", "どっちが おおいかな", "count");
+}
+
+// たしざん・ひきざん
+function qCalc() {
+  const add = S.kind === "add", lv = S.lv;
+  const mx = [5, 10, 20][lv - 1], mn = [2, 4, 11][lv - 1];
+  const item = COUNT_ITEMS[rand(COUNT_ITEMS.length)];
+  let a, b;
+  if (add) { const sum = mn + rand(mx - mn + 1); a = 1 + rand(sum - 1); b = sum - a; }
+  else { a = mn + rand(mx - mn + 1); b = 1 + rand(a - 1); }
+  const ans = add ? a + b : a - b;
+  const eq = `<div class="moji" style="font-size:3rem">${a} ${add ? "＋" : "ー"} ${b} ＝ ？</div>`;
+  let vis = "";
+  if (lv < 3) vis = add ? `<div>${grp(item, a)}</div><div>＋</div><div>${grp(item, b)}</div>` : `<div>${grp(item, a)}</div><div>ー ${b}こ</div>`;
+  render(add ? "ぜんぶで いくつ？" : "のこりは いくつ？", vis + eq, numChoices(ans, lv === 1 ? 3 : 4, 1, [6, 11, 21][lv - 1], true), ans, `${a} ${add ? "たす" : "ひく"} ${b} は`, "count");
+}
+
+// むずかしさ えらび
+function levelSelect(kind) {
+  const names = { quiz: "ひらがな クイズ", count: "かずを かぞえよう", compare: "どっちが おおい？", add: "たしざん", sub: "ひきざん" };
+  $app.innerHTML = frame(`<h1 style="font-size:1.8rem">${names[kind]}</h1><p class="sub">むずかしさを えらんでね</p>
+    <div class="menu"><button class="big c3" data-lv="1">⭐ かんたん</button><button class="big c4" data-lv="2">⭐⭐ ふつう</button><button class="big c1" data-lv="3">⭐⭐⭐ むずかしい</button></div>`);
+  document.getElementById("back").onclick = menu;
+  $app.querySelectorAll("[data-lv]").forEach(b => b.onclick = () => startQuiz(kind, +b.dataset.lv));
+}
+
+// なぞりがき
+function traceMode(set = "h", idx = 0) {
+  const list = set === "h" ? H.map(h => h[0]) : "0123456789".split("");
+  idx = (idx + list.length) % list.length;
+  const ch = list[idx];
+  const say = () => speak(set === "h" ? ch : NUM_READ[ch]);
+  const sel = on => on ? 'style="background:#ffd966"' : "";
+  $app.innerHTML = frame(`
+    <div class="top" style="justify-content:center;gap:10px"><button class="back" id="tH" ${sel(set === "h")}>ひらがな</button><button class="back" id="tN" ${sel(set === "n")}>すうじ</button></div>
+    <div class="card"><div class="question">うすい もじを なぞってね</div>
+      <canvas id="pad" width="340" height="340"></canvas>
+      <div class="choices" style="grid-template-columns:repeat(3,1fr)"><button class="back" id="prev">◀</button><button class="back" id="say">🔊</button><button class="back" id="nxt">▶</button></div>
+      <div class="choices" style="grid-template-columns:1fr 2fr"><button class="back" id="clr">けす</button><button class="big c3" id="done" style="padding:10px;font-size:1.4rem">できた！</button></div>
+    </div>`);
+  document.getElementById("back").onclick = menu;
+  const c = document.getElementById("pad"), g = c.getContext("2d");
+  const guide = () => { g.clearRect(0, 0, 340, 340); g.fillStyle = "#e3e3e3"; g.font = 'bold 280px "Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN",sans-serif'; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(ch, 170, 180); };
+  guide();
+  g.lineWidth = 16; g.lineCap = g.lineJoin = "round"; g.strokeStyle = "#ff7a59";
+  let on = false;
+  const pt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * 340 / r.width, (e.clientY - r.top) * 340 / r.height]; };
+  c.onpointerdown = e => { on = true; c.setPointerCapture(e.pointerId); const [x, y] = pt(e); g.beginPath(); g.moveTo(x, y); g.lineTo(x + .1, y); g.stroke(); };
+  c.onpointermove = e => { if (!on) return; const [x, y] = pt(e); g.lineTo(x, y); g.stroke(); };
+  c.onpointerup = c.onpointercancel = () => { on = false; };
+  document.getElementById("tH").onclick = () => traceMode("h", 0);
+  document.getElementById("tN").onclick = () => traceMode("n", 0);
+  document.getElementById("prev").onclick = () => traceMode(set, idx - 1);
+  document.getElementById("nxt").onclick = () => traceMode(set, idx + 1);
+  document.getElementById("say").onclick = say;
+  document.getElementById("clr").onclick = () => { guide(); };
+  document.getElementById("done").onclick = () => { sndOk(); confetti(); speak("よくできました"); setTimeout(() => traceMode(set, idx + 1), 1300); };
+  setTimeout(say, 200);
+}
+
+function finish() {
+  const s = S.score;
+  const face = s >= 9 ? "🏆" : s >= 6 ? "🎉" : "😊";
+  const say = s >= 9 ? "ぜんぶ よくできました" : s >= 6 ? "よくできました" : "またやってみようね";
+  $app.innerHTML = frame(`
+    <div class="card end">
+      <div class="pic">${face}</div>
+      <div>${TOTAL}もん ちゅう ${s}もん せいかい！</div>
+      <div class="stars" style="margin:12px 0">${"⭐".repeat(s)}</div>
+      <div class="menu">
+        <button class="big c2" id="again">もういっかい</button>
+        <button class="big c3" id="home">メニューへ</button>
+      </div>
+    </div>`);
+  document.getElementById("back").onclick = menu;
+  document.getElementById("again").onclick = () => startQuiz(S.kind, S.lv);
+  document.getElementById("home").onclick = menu;
+  confetti(); sndOk(); speak(say);
+}
+
+// ホーム画面アイコン（iPhone用）
+(function () {
+  const c = document.createElement("canvas"); c.width = c.height = 180;
+  const g = c.getContext("2d");
+  g.fillStyle = "#ff8fa3"; g.fillRect(0, 0, 180, 180);
+  g.fillStyle = "#fff"; g.font = 'bold 120px "Hiragino Maru Gothic ProN",sans-serif';
+  g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("あ", 90, 98);
+  const l = document.createElement("link"); l.rel = "apple-touch-icon"; l.href = c.toDataURL("image/png");
+  document.head.appendChild(l);
+})();
+
+menu();
+</script>
+</body>
+</html>
