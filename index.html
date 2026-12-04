@@ -1,0 +1,1071 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIエージェント勉強会</title>
+<link href="assets/fonts.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#241E18; --sub:#5C5249; --muted:#9A8F84; --line:rgba(36,30,24,.12); --bg2:#F7F2EA; --beige:#F3EDE2;
+  --tc:#C75D3F; --tcs:#F8E6DE; --gr:#5A7A4E; --grs:#E8EFE3; --sl:#4F6475; --sls:#E6ECF1; --oc:#B5883A; --ocs:#F6EEDD;
+  --glow:#E9A383; --dark:#1F1A16;
+  --sans:'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP',sans-serif; --num:'Inter','Zen Kaku Gothic New',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#000;font-family:var(--sans);color:var(--ink)}
+#stage{position:fixed;left:50%;top:50%;width:1920px;height:1080px}
+.slide{position:absolute;inset:0;display:none;overflow:hidden;
+  background:radial-gradient(1100px 700px at 90% 0%,rgba(199,93,63,.07),rgba(199,93,63,0) 60%),radial-gradient(900px 640px at 0% 100%,rgba(90,122,78,.06),rgba(90,122,78,0) 62%),linear-gradient(176deg,#FFFFFF 0%,#FDFBF8 40%,#FAF7F1 100%)}
+.slide.on{display:block;animation:sIn .6s ease both}
+@keyframes sIn{from{opacity:0}to{opacity:1}}
+.slide.msg{background:radial-gradient(1200px 800px at 85% 10%,rgba(199,93,63,.28),rgba(199,93,63,0) 60%),radial-gradient(900px 700px at 5% 95%,rgba(90,122,78,.20),rgba(90,122,78,0) 60%),var(--dark);color:#fff}
+.logo{position:absolute;top:58px;right:84px;height:30px}
+.ft{position:absolute;left:96px;right:84px;bottom:40px;display:flex;justify-content:space-between;font:600 16px var(--num);color:var(--muted);letter-spacing:.08em}
+.hd{position:absolute;left:96px;top:38px;height:100px;display:flex;flex-direction:column;justify-content:center}
+.hd .lb{font:700 18px var(--num);letter-spacing:.24em;color:var(--tc);margin-bottom:6px}
+.hd h2{font-size:50px;font-weight:900;color:var(--ink);letter-spacing:.02em;line-height:1.15}
+.hd h2 .k{color:var(--sub);font-weight:700;margin-left:22px;font-size:26px}
+.hd::before{content:"";position:absolute;left:-28px;top:20px;bottom:14px;width:8px;border-radius:4px;background:var(--tc)}
+.body{position:absolute;left:96px;right:96px;top:180px;bottom:110px}
+[data-step]{opacity:0;transform:translateY(26px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1)}
+[data-step].in{opacity:1;transform:none}
+[data-step].fl:not(.in){transform:translateX(-70px)}
+[data-step].fr:not(.in){transform:translateX(70px)}
+[data-step].pop:not(.in){transform:scale(.82)}
+[data-step].rise:not(.in){transform:translateY(60px)}
+[data-step].in.pop{transition:opacity .5s ease,transform .7s cubic-bezier(.3,1.45,.5,1)}
+body.all .slide.on{animation:none}
+body.all [data-step]{opacity:1!important;transform:none!important;transition:none!important}
+.num{font-family:var(--num);font-weight:700;letter-spacing:-.02em}
+.card{background:#fff;border:1px solid var(--line);border-radius:24px}
+.nav{position:fixed;right:14px;bottom:10px;font:12px var(--num);color:#555;z-index:9}
+body.all .nav{display:none}
+.notes{display:none}
+.fn{position:absolute;left:96px;right:96px;bottom:72px;font-size:16px;color:var(--muted);line-height:1.6}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.slide.hdgo .hd>*{animation:hdin .7s cubic-bezier(.2,.8,.2,1) both .05s}
+.slide.hdgo .hd::before{animation:hdbar .6s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes hdin{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+@keyframes hdbar{from{transform:scaleY(0)}to{transform:none}}
+body.all .hd>*,body.all .hd::before{animation:none!important}
+.tc{color:var(--tc)} .gr{color:var(--gr)}
+.mark{background:linear-gradient(transparent 62%,var(--tcs) 62%)}
+
+/* 表紙 */
+.cover .c-logo{position:absolute;left:120px;top:110px;height:54px;opacity:0;animation:fadeUp .9s ease .1s forwards}
+.cover .c-eye{position:absolute;left:120px;top:380px;font:700 26px var(--num);letter-spacing:.28em;color:var(--tc);opacity:0;animation:fadeUp .9s ease .3s forwards}
+.cover .c-t{position:absolute;left:112px;top:430px;font-size:132px;font-weight:900;letter-spacing:.03em;line-height:1.1;opacity:0;animation:fadeUp 1s ease .45s forwards}
+.cover .c-s{position:absolute;left:120px;top:610px;font-size:40px;font-weight:700;color:var(--sub);opacity:0;animation:fadeUp 1s ease .7s forwards}
+.cover .c-d{position:absolute;left:120px;bottom:110px;font:600 22px var(--num);color:var(--muted);letter-spacing:.12em;opacity:0;animation:fadeUp 1s ease .9s forwards}
+.cover svg.rings{position:absolute;right:-180px;top:50%;width:1000px;height:1000px;margin-top:-500px}
+.rings circle:not(.dot){fill:none;stroke-width:2;stroke-dasharray:var(--l);stroke-dashoffset:var(--l)}
+.slide.on .rings circle:not(.dot){animation:draw 2.2s cubic-bezier(.6,0,.2,1) forwards;animation-delay:var(--d)}
+@keyframes draw{to{stroke-dashoffset:0}}
+.rings .dot{transform-box:fill-box;transform-origin:center;transform:scale(0)}
+.slide.on .rings .dot{animation:dotin .7s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:var(--d)}
+@keyframes dotin{to{transform:none}}
+body.all .cover *{opacity:1!important;animation:none!important}
+body.all .rings circle:not(.dot){stroke-dashoffset:0}
+body.all .rings .dot{transform:none}
+
+/* 区切り（暗） */
+.ctr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:2}
+.kick{font:700 26px var(--num);letter-spacing:.3em;color:var(--glow);margin-bottom:30px;opacity:0}
+.slide.on .kick{animation:fadeUp .8s ease .2s forwards}
+body.all .kick{opacity:1;animation:none}
+.sec-t{font-size:80px;padding:0 80px;font-weight:900;line-height:1.2;letter-spacing:.02em;opacity:0}
+.slide.on .sec-t{animation:secin 1s cubic-bezier(.2,.8,.2,1) .45s forwards}
+@keyframes secin{from{opacity:0;letter-spacing:.2em;filter:blur(8px)}to{opacity:1;letter-spacing:.02em;filter:none}}
+body.all .sec-t{opacity:1;animation:none}
+.sec-s{margin-top:34px;font-size:34px;font-weight:700;color:#D8CFC4;line-height:1.6}
+.mlogo{position:absolute;right:84px;bottom:52px;height:26px;opacity:.55;z-index:2}
+.speed{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.speed i{position:absolute;right:-40%;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(243,237,226,0),rgba(243,237,226,.40));animation:zip linear infinite}
+@keyframes zip{from{transform:translateX(0)}to{transform:translateX(-260vw)}}
+body.all .speed i{animation:none;right:auto}
+
+/* アジェンダ */
+.agenda{display:flex;flex-direction:column;gap:22px;height:100%}
+.ag{display:grid;grid-template-columns:200px 1fr 260px;align-items:center;gap:36px;padding:26px 44px;position:relative;overflow:hidden}
+.ag::before{content:"";position:absolute;left:0;top:0;bottom:0;width:12px;background:var(--c)}
+.ag .tm{font:700 54px var(--num);color:var(--c);letter-spacing:-.02em}
+.ag .tm small{font-size:24px;margin-left:4px}
+.ag h3{font-size:40px;font-weight:900}
+.ag p{font-size:23px;color:var(--sub);margin-top:6px}
+.ag .bar{height:16px;border-radius:8px;background:rgba(36,30,24,.06);overflow:hidden}
+.ag .bar i{display:block;height:100%;width:0;background:var(--c);border-radius:8px;transition:width 1.1s cubic-bezier(.2,.8,.2,1) calc(var(--sd,0s) + .3s)}
+.ag.in .bar i,body.all .ag .bar i{width:var(--w)}
+
+/* 比較2カラム */
+.vs{display:grid;grid-template-columns:1fr 120px 1fr;gap:0;height:100%;align-items:stretch}
+.vs .col{padding:40px 48px;display:flex;flex-direction:column}
+.vs .col .tg{align-self:flex-start;font:700 20px var(--sans);color:#fff;background:var(--c);border-radius:999px;padding:6px 20px;letter-spacing:.06em}
+.vs .col h3{font-size:46px;font-weight:900;margin-top:22px;line-height:1.3}
+.vs .col ul{list-style:none;margin-top:26px;display:flex;flex-direction:column;gap:16px}
+.vs .col li{font-size:27px;line-height:1.5;padding-left:38px;position:relative}
+.vs .col li::before{content:"";position:absolute;left:4px;top:14px;width:16px;height:16px;border-radius:50%;background:var(--c)}
+.vs .ar{display:flex;align-items:center;justify-content:center}
+.vs .ar svg{width:90px;height:90px;stroke:var(--tc);fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.vs .col.hi{border:3px solid var(--tc)}
+.vs .demo{margin-top:auto;background:var(--bg2);border-radius:16px;padding:20px 26px;font-size:22px;color:var(--sub);line-height:1.6}
+.vs .demo b{color:var(--ink)}
+
+/* タイムライン（推移） */
+.evo{position:relative;height:100%}
+.evo .rail{position:absolute;left:0;right:0;top:120px;height:6px;background:rgba(36,30,24,.08);border-radius:3px;overflow:hidden}
+.evo .rail i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sl),var(--gr),var(--oc),var(--tc));transition:width 2.4s cubic-bezier(.6,0,.2,1) .2s}
+.evo.in .rail i,body.all .evo .rail i{width:100%}
+.evo .stg{position:absolute;top:0;display:grid;grid-template-columns:repeat(4,1fr);gap:28px;left:0;right:0}
+.st4{padding-top:0}
+.st4 .yr{font:700 26px var(--num);color:var(--c);letter-spacing:.06em;height:60px}
+.st4 .dt{width:34px;height:34px;border-radius:50%;background:#fff;border:6px solid var(--c);margin:26px 0 40px}
+.st4 .cd{padding:28px 28px 24px;border-top:8px solid var(--c);min-height:400px;display:flex;flex-direction:column}
+.st4 h3{font-size:36px;font-weight:900;line-height:1.25}
+.st4 h3 small{display:block;font:700 18px var(--num);color:var(--c);letter-spacing:.12em;margin-bottom:8px}
+.st4 .q{font-size:24px;color:var(--sub);margin-top:16px;line-height:1.55}
+.st4 .ex{margin-top:auto;background:var(--bg2);border-radius:14px;padding:16px 20px;font-size:20px;line-height:1.55;color:var(--sub)}
+.st4 .ex b{color:var(--ink)}
+.st4.now .cd{border:3px solid var(--tc);border-top:8px solid var(--tc)}
+
+/* 根拠カード */
+.ev{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;height:100%}
+.evc{padding:34px 34px 30px;display:flex;flex-direction:column}
+.evc .src{font:700 18px var(--num);letter-spacing:.1em;color:var(--sl)}
+.evc h3{font-size:31px;font-weight:900;line-height:1.35;margin-top:12px}
+.evc p{font-size:23px;color:var(--sub);line-height:1.6;margin-top:16px}
+.evc .url{margin-top:auto;font:500 15px var(--num);color:var(--muted);word-break:break-all;padding-top:16px}
+.band{margin-top:30px;background:var(--dark);border-radius:20px;padding:28px 44px;text-align:center;color:#fff;font-size:38px;font-weight:900;letter-spacing:.02em}
+.band .g{color:var(--glow)}
+.band.in{animation:nextin .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes nextin{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+body.all .band{animation:none}
+
+/* カウンター */
+.kp{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:28px;height:100%}
+.kc{padding:30px 40px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+.kc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:var(--c)}
+.kc .l{font-size:25px;font-weight:700;color:var(--sub)}
+.kc .v{display:flex;align-items:baseline;gap:8px;margin-top:8px}
+.kc .v .num{font-size:110px;line-height:1;color:var(--c)}
+.kc .v .u{font-size:34px;font-weight:900}
+.kc .s{font-size:20px;color:var(--muted);margin-top:8px}
+
+/* 4要素 */
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;height:100%}
+.g4 .card{padding:34px 32px;display:flex;flex-direction:column}
+.g4 .vo{font-size:22px;color:var(--sub);background:var(--bg2);border-radius:14px;padding:18px 20px;line-height:1.55;min-height:150px}
+.g4 .vo::before{content:"受講者の声";display:block;font-size:16px;font-weight:700;color:var(--muted);letter-spacing:.1em;margin-bottom:6px}
+.g4 .dn{margin:22px auto;width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:22px solid var(--c)}
+.g4 h3{font-size:36px;font-weight:900;color:var(--c);line-height:1.3}
+.g4 p{font-size:23px;line-height:1.6;margin-top:14px}
+
+/* 6段階リング */
+.cyc{position:absolute;inset:0}
+.cyc svg{position:absolute;left:0;top:-10px;width:960px;height:790px;overflow:visible}
+.cyc .side{position:absolute;left:1030px;right:0;top:0;display:flex;flex-direction:column;gap:12px}
+.cyc .side .card{padding:22px 30px;display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:center}
+.cyc .side h4{font-size:30px;font-weight:900;color:var(--c)}
+.cyc .side p{font-size:21px;color:var(--sub);line-height:1.5}
+.cyc .side .card.focus{border:3px solid var(--tc)}
+#ring .seg{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset .8s cubic-bezier(.6,0,.2,1) calc(var(--i)*.22s)}
+#ring.in .seg{stroke-dashoffset:0}
+#ring .nd{transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform .6s cubic-bezier(.3,1.5,.5,1) calc(var(--i)*.22s + .3s)}
+#ring.in .nd{transform:none}
+body.all #ring .seg{stroke-dashoffset:0;transition:none} body.all #ring .nd{transform:none;transition:none}
+
+/* ケース：課題と対策 */
+.ps{display:grid;grid-template-columns:1fr 90px 1fr 90px 1fr;align-items:stretch;height:430px}
+.ps .card{padding:32px 34px;display:flex;flex-direction:column}
+.ps .tg{align-self:flex-start;font-size:20px;font-weight:700;color:#fff;background:var(--c);border-radius:999px;padding:5px 18px;letter-spacing:.06em}
+.ps h3{font-size:34px;font-weight:900;line-height:1.35;margin-top:18px}
+.ps p,.ps li{font-size:23px;color:var(--sub);line-height:1.6}
+.ps p{margin-top:14px}
+.ps ul{list-style:none;margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.ps li{padding-left:26px;position:relative}
+.ps li::before{content:"";position:absolute;left:2px;top:13px;width:11px;height:11px;border-radius:50%;background:var(--c)}
+.ps .ar{display:flex;align-items:center;justify-content:center}
+.ps .ar svg{width:60px;height:60px;stroke:var(--muted);fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.ps .card.res{border:3px solid var(--gr)}
+.flow{margin-top:34px;display:flex;align-items:center;gap:0;height:170px}
+.flow .fn2{flex:1;height:100%;border-radius:20px;background:var(--bg2);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 18px;position:relative}
+.flow .fn2 b{font-size:27px;font-weight:900}
+.flow .fn2 span{font-size:19px;color:var(--sub);margin-top:6px;line-height:1.45}
+.flow .fn2 .ix{position:absolute;left:16px;top:12px;font:700 18px var(--num);color:var(--c)}
+.flow .fx{width:70px;flex:none;height:6px;position:relative;background:repeating-linear-gradient(90deg,var(--c) 0 10px,transparent 10px 18px);background-size:36px 6px}
+.flow.in .fx{animation:dash 1s linear infinite}
+@keyframes dash{to{background-position:36px 0}}
+.flow .fx::after{content:"";position:absolute;right:-4px;top:-9px;border-left:16px solid var(--c);border-top:12px solid transparent;border-bottom:12px solid transparent}
+.flow .fn2.hl{background:var(--c);color:#fff} .flow .fn2.hl span{color:rgba(255,255,255,.85)}
+body.all .flow .fx{animation:none}
+
+/* ケース：生ログ */
+.lg{display:grid;grid-template-columns:1.32fr 1fr;gap:40px;height:100%}
+.met{position:absolute;left:96px;right:96px;top:150px;display:flex;gap:18px}
+.met>div{flex:1;background:var(--dark);color:#fff;border-radius:16px;padding:12px 24px;display:flex;align-items:baseline;gap:12px}
+.met .l{font-size:18px;color:#CFC6BA;font-weight:700;white-space:nowrap}
+.met .v{font:700 40px var(--num);color:var(--glow);letter-spacing:-.02em}
+.met .v em{font-style:normal;font-size:20px;color:#fff;margin-left:3px}
+.met .s{font-size:16px;color:#A89E92;margin-left:auto;white-space:nowrap}
+.slide.withmet .body{top:240px}
+.chat{display:flex;flex-direction:column;gap:8px;overflow:hidden;padding:14px 16px 0 16px}
+.bb{max-width:88%;padding:10px 20px 12px;border-radius:18px;font-size:19px;line-height:1.5;position:relative}
+.bb .who{display:block;font:700 14px var(--num);letter-spacing:.06em;margin-bottom:2px;opacity:.8}
+.bb.boss{align-self:flex-end;background:var(--tc);color:#fff;border-bottom-right-radius:6px}
+.bb.ai{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:6px}
+.bb.ai .who{color:var(--sl)}
+.bb.sys{align-self:center;background:transparent;color:var(--muted);font-size:17px;padding:2px 10px}
+.bb .n{position:absolute;top:-12px;width:30px;height:30px;border-radius:50%;background:var(--dark);color:#fff;font:700 16px/30px var(--num);text-align:center}
+.bb.boss .n{left:-14px} .bb.ai .n{right:-14px}
+.why{display:flex;flex-direction:column;gap:16px}
+.why .card{padding:16px 24px;display:grid;grid-template-columns:44px 1fr;gap:16px;align-items:start}
+.why .n{width:40px;height:40px;border-radius:50%;background:var(--dark);color:#fff;font:700 20px/40px var(--num);text-align:center}
+.why h4{font-size:25px;font-weight:900;line-height:1.35}
+.why p{font-size:20px;color:var(--sub);line-height:1.55;margin-top:6px}
+.why .lb2{font:700 17px var(--num);letter-spacing:.2em;color:var(--tc)}
+
+/* 汎用 */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:36px;height:100%}
+.pane{padding:34px 40px;display:flex;flex-direction:column}
+.pane h3{font-size:34px;font-weight:900;line-height:1.3}
+.pane .tg{align-self:flex-start;font-size:19px;font-weight:700;color:#fff;background:var(--c);border-radius:999px;padding:5px 18px;margin-bottom:16px}
+.pane ul{list-style:none;margin-top:18px;display:flex;flex-direction:column;gap:12px}
+.pane li{font-size:24px;line-height:1.5;padding-left:32px;position:relative}
+.pane li::before{content:"";position:absolute;left:4px;top:13px;width:13px;height:13px;border-radius:3px;background:var(--c)}
+.pane.dim{background:var(--bg2);border-style:dashed}
+.pane.dim li{color:var(--sub)}
+.steps{display:flex;flex-direction:column;gap:16px}
+.steps .card{padding:20px 30px;display:grid;grid-template-columns:70px 260px 1fr;gap:24px;align-items:center}
+.steps .o{font:700 46px var(--num);color:var(--c)}
+.steps h4{font-size:30px;font-weight:900}
+.steps p{font-size:22px;color:var(--sub);line-height:1.5}
+.btn{display:inline-flex;align-items:center;gap:12px;background:var(--dark);color:#fff;border-radius:999px;padding:14px 30px;font-size:22px;font-weight:700;text-decoration:none}
+.btn svg{width:22px;height:22px;fill:#fff}
+.vid{position:absolute;left:96px;right:96px;top:170px;bottom:100px;display:flex;align-items:center;justify-content:center}
+.vid video{max-width:100%;max-height:100%;border-radius:18px;background:#000}
+.shot{position:absolute;left:180px;right:180px;top:170px;bottom:96px;display:flex;align-items:center;justify-content:center}
+.shot img{max-width:100%;max-height:100%;border-radius:14px;border:1px solid var(--line)}
+.ev4{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;height:520px}
+.mb2{margin-top:26px;display:flex;flex-direction:column;gap:22px}
+.mb2 .r{display:grid;grid-template-columns:150px 1fr;grid-template-rows:auto auto;column-gap:16px;align-items:center;font-size:21px;color:var(--sub);font-weight:700}
+.mb2 .r b{grid-column:2;font:700 34px var(--num);color:var(--ink);letter-spacing:-.02em;margin-top:4px}
+.mb2 .tr{height:30px;background:rgba(36,30,24,.05);border-radius:15px;overflow:hidden}
+.mb2 .tr i{display:block;height:100%;width:0;border-radius:15px;background:#CFC6BA;transition:width 1.2s cubic-bezier(.2,.8,.2,1) calc(var(--sd,0s) + .3s + var(--k)*.25s)}
+.mb2 .r.me .tr i{background:var(--tc)} .mb2 .r.me b{color:var(--tc)}
+.in .mb2 .tr i,body.all .mb2 .tr i{width:var(--w)}
+.vbars{display:flex;align-items:flex-end;gap:26px;height:250px;margin-top:20px;padding:0 10px;border-bottom:2px solid var(--line)}
+.vbars .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.vbars .c b{font:700 34px var(--num);color:var(--ink)}
+.vbars .c i{display:block;width:70%;height:0;border-radius:12px 12px 0 0;background:#CFC6BA;transition:height 1.1s cubic-bezier(.2,.8,.2,1) calc(var(--sd,0s) + .3s + var(--k)*.15s)}
+.vbars .c.hi i{background:var(--tc)} .vbars .c.hi b{color:var(--tc)}
+.in .vbars .c i,body.all .vbars .c i{height:var(--h)}
+.vbars-l{display:flex;gap:26px;padding:10px 10px 0}
+.vbars-l span{flex:1;text-align:center;font-size:19px;font-weight:700;color:var(--sub)}
+.tl{position:relative;height:100%}
+.tl .ln{position:absolute;left:0;right:0;top:300px;height:6px;border-radius:3px;background:rgba(36,30,24,.08);overflow:hidden}
+.tl .ln i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sl),var(--tc));transition:width 2.6s cubic-bezier(.5,0,.2,1) .2s}
+.tl.in .ln i,body.all .tl .ln i{width:100%}
+.tl .ev{position:absolute;top:0;left:0;right:0;display:grid;grid-template-columns:repeat(7,1fr);gap:16px;height:100%}
+.tl .e{display:flex;flex-direction:column;align-items:center;text-align:center}
+.tl .e .tm{font:700 34px var(--num);color:var(--c);height:60px;display:flex;align-items:flex-end}
+.tl .e .bx{margin-top:14px;height:200px;width:100%;border-radius:18px;background:#fff;border:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;justify-content:center}
+.tl .e .bx b{font-size:23px;font-weight:900;line-height:1.35}
+.tl .e .bx span{font-size:17px;color:var(--sub);margin-top:8px;line-height:1.45}
+.tl .e .dt{width:30px;height:30px;border-radius:50%;background:#fff;border:6px solid var(--c);margin-top:18px}
+.tl .e.hi .bx{border:3px solid var(--tc)}
+.tl .e.after .bx{background:var(--bg2)}
+.tl .e{opacity:0;transform:translateY(20px);transition:opacity .5s ease calc(var(--k)*.32s + .3s),transform .5s ease calc(var(--k)*.32s + .3s)}
+.tl.in .e,body.all .tl .e{opacity:1;transform:none}
+.tl .sum{position:absolute;left:0;right:0;top:400px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.tl .sum .card{padding:22px 30px;display:flex;align-items:baseline;gap:14px}
+.tl .sum .l{font-size:22px;font-weight:700;color:var(--sub)}
+.tl .sum .v{font:700 64px var(--num);color:var(--tc);letter-spacing:-.02em}
+.tl .sum .v em{font-style:normal;font-size:26px;color:var(--ink);margin-left:4px}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:36px;height:100%}
+.ba .card{padding:26px 30px;display:flex;flex-direction:column}
+.ba video{width:100%;border-radius:14px;background:#000;margin-top:16px;aspect-ratio:16/9}
+.ba h3{font-size:30px;font-weight:900}
+.ba p{font-size:21px;color:var(--sub);margin-top:12px;line-height:1.55}
+.mx{display:grid;grid-template-columns:330px repeat(3,1fr);gap:0;margin-top:22px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff}
+.mx>div{padding:14px 20px;border-top:1px solid var(--line);font-size:21px;display:flex;align-items:center}
+.mx>div.h{border-top:none;background:var(--bg2);font-weight:900;font-size:22px;justify-content:center}
+.mx>div.rl{font-weight:700;color:var(--sub)}
+.mx>div.ck{justify-content:center;font:700 30px var(--num);color:var(--tc)}
+.mx>div.no{justify-content:center;color:var(--muted);font-size:24px}
+.ai3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.ai3 .card{padding:22px 26px;display:flex;flex-direction:column}
+.ai3 .src{font:700 17px var(--num);letter-spacing:.14em;color:var(--sl)}
+.ai3 blockquote{font-size:24px;font-weight:900;line-height:1.45;margin-top:10px}
+.ai3 p{font-size:18px;color:var(--sub);margin-top:8px;line-height:1.5}
+.qbox{background:var(--dark);color:#fff;border-radius:16px;padding:16px 26px;font-size:20px;line-height:1.6;margin-bottom:20px}
+.qbox b{color:var(--glow)}
+
+/* 区切り（新フォーマット） */
+.slide.sec{background:radial-gradient(900px 700px at 100% 0%,rgba(199,93,63,.10),rgba(199,93,63,0) 60%),linear-gradient(176deg,#FFFFFF 0%,#FAF6EF 100%)}
+.sec .bigno{position:absolute;right:90px;top:110px;font:800 420px/1 var(--num);color:transparent;-webkit-text-stroke:3px rgba(199,93,63,.30);z-index:0;letter-spacing:-.04em;clip-path:inset(0 0 100% 0)}
+.slide.sec.on .bigno{animation:noin 1s cubic-bezier(.2,.8,.2,1) .1s forwards}
+@keyframes noin{to{clip-path:inset(0 0 0 0)}}
+.sec .tx{position:absolute;left:120px;right:120px;top:330px;z-index:1}
+.sec .k2{font:700 24px var(--num);letter-spacing:.28em;color:var(--tc);opacity:0}
+.sec .t2{font-size:72px;font-weight:900;line-height:1.25;margin-top:22px;opacity:0}
+.sec .s2{font-size:30px;font-weight:700;color:var(--sub);margin-top:28px;line-height:1.6;opacity:0}
+.sec .bar2{width:0;height:8px;border-radius:4px;background:var(--tc);margin-top:34px}
+.slide.sec.on .k2{animation:fadeUp .6s ease .2s forwards}
+.slide.sec.on .t2{animation:slin .8s cubic-bezier(.2,.8,.2,1) .35s forwards}
+.slide.sec.on .s2{animation:fadeUp .7s ease .7s forwards}
+.slide.sec.on .bar2{animation:barin .8s cubic-bezier(.6,0,.2,1) .9s forwards}
+@keyframes slin{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
+@keyframes barin{to{width:180px}}
+.sec .pg{position:absolute;left:120px;bottom:120px;display:flex;gap:14px}
+.sec .pg span{font:700 18px var(--num);letter-spacing:.06em;padding:10px 18px;border-radius:999px;border:2px solid var(--line);color:var(--muted);background:#fff}
+.sec .pg span.cur{background:var(--tc);border-color:var(--tc);color:#fff}
+.sec .pg span.done{color:var(--sub);border-color:rgba(199,93,63,.35)}
+body.all .sec .k2,body.all .sec .t2,body.all .sec .s2{opacity:1;animation:none}
+body.all .sec .bigno{clip-path:none;animation:none} body.all .sec .bar2{width:180px;animation:none}
+/* 埋め込みスライド */
+.slide.raw iframe{position:absolute;inset:0;width:1920px;height:1080px;border:0;pointer-events:none;background:#fff}
+/* 仕組み図 */
+.arch{display:grid;grid-template-columns:1fr 360px 1fr;gap:26px;height:600px}
+.arch .colx{display:flex;flex-direction:column;gap:14px}
+.arch .colx>.ttl{font:700 19px var(--sans);letter-spacing:.12em;color:var(--sub)}
+.arch .cd2{padding:16px 22px;border-left:8px solid var(--c)}
+.arch .cd2 .f{font:700 17px var(--num);color:var(--c);letter-spacing:.02em}
+.arch .cd2 h4{font-size:25px;font-weight:900;margin-top:2px}
+.arch .cd2 p{font-size:18px;color:var(--sub);line-height:1.5;margin-top:4px}
+.arch .core{background:var(--dark);color:#fff;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;position:relative}
+.arch .core h3{font-size:32px;font-weight:900;line-height:1.3}
+.arch .core p{font-size:19px;color:#D8CFC4;margin-top:14px;line-height:1.6}
+.arch .core .pulse{position:absolute;inset:-8px;border-radius:34px;border:3px solid var(--glow);opacity:0}
+.arch .core.in .pulse{animation:hp2 2.4s ease-out .8s infinite}
+@keyframes hp2{from{opacity:.6;transform:scale(1)}to{opacity:0;transform:scale(1.06)}}
+.arch .flowL,.arch .flowR{font:700 18px var(--sans);color:var(--tc)}
+.archb{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:20px}
+.archb .card{padding:16px 24px;display:flex;gap:18px;align-items:baseline}
+.archb b{font-size:22px;font-weight:900;white-space:nowrap}
+.archb span{font-size:18px;color:var(--sub);line-height:1.5}
+.kp.sm{grid-auto-rows:165px!important}
+.kp.sm .kc{padding:16px 28px}
+.kp.sm .kc .v .num{font-size:64px}
+.kp.sm .kc .l{font-size:21px}
+.kp.sm .kc .s{font-size:17px;margin-top:2px}
+.docs{display:grid;grid-template-columns:1fr 1fr;gap:30px;height:100%}
+.docs .card{padding:18px;display:flex;flex-direction:column}
+.docs img{width:100%;border-radius:12px;border:1px solid var(--line)}
+.docs .cap{font:700 17px var(--num);letter-spacing:.1em;color:var(--sl);margin-bottom:10px}
+.docs .ja{font-size:21px;line-height:1.6;margin-top:14px}
+.docs .ja b{color:var(--tc)}
+.def{margin-top:26px;background:var(--bg2);border-radius:16px;padding:18px 28px;font-size:22px;color:var(--sub);line-height:1.6}
+.def b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- ================= 座学 ================= -->
+
+<!-- 表紙 -->
+<section class="slide cover">
+  <svg class="rings" viewBox="0 0 1000 1000">
+    <circle cx="500" cy="500" r="470" stroke="rgba(199,93,63,.22)" style="--l:2953;--d:.2s"/>
+    <circle cx="500" cy="500" r="360" stroke="rgba(90,122,78,.28)" style="--l:2262;--d:.45s"/>
+    <circle cx="500" cy="500" r="250" stroke="rgba(79,100,117,.28)" style="--l:1571;--d:.7s"/>
+    <circle cx="500" cy="500" r="140" stroke="rgba(181,136,58,.35)" style="--l:880;--d:.95s"/>
+    <circle class="dot" cx="500" cy="500" r="54" fill="#C75D3F" style="--d:1.6s"/>
+    <circle class="dot" cx="500" cy="30" r="12" fill="#C75D3F" style="--d:2.0s"/>
+    <circle class="dot" cx="190" cy="230" r="10" fill="#5A7A4E" style="--d:2.15s"/>
+    <circle class="dot" cx="250" cy="500" r="9" fill="#4F6475" style="--d:2.3s"/>
+    <circle class="dot" cx="401" cy="401" r="8" fill="#B5883A" style="--d:2.45s"/>
+  </svg>
+  <img class="c-logo" src="assets/seedtech-logo-ink-hi.png" alt="Seed Tech">
+  <div class="c-eye">AI AGENT STUDY</div>
+  <div class="c-t">AIエージェント勉強会</div>
+  <div class="c-s">業務をAIエージェント前提で進める考え方と実例</div>
+  <div class="c-d">2026.10.20 ／ 41N ／ 平井 真哉</div>
+  <aside class="notes">今日は、AIエージェントを業務の前提にして仕事を進める考え方と、実際のやり取りをお見せします。</aside>
+</section>
+
+<!-- 本日の構成 -->
+<section class="slide">
+  <div class="hd"><div class="lb">AGENDA ／ 本日の構成</div><h2>90分の進め方</h2></div>
+  <div class="body">
+    <div class="agenda">
+      <div class="card ag fl" data-step="1" style="--c:var(--sl);--w:17%"><div class="tm">15<small>分</small></div><div><h3>座学</h3><p>AIエージェントとは何か／どこまでできるか／成果物の差を生む要素</p></div><div class="bar"><i></i></div></div>
+      <div class="card ag fl" data-step="1" style="--c:var(--tc);--w:50%"><div class="tm">45<small>分</small></div><div><h3>ケーススタディ（6本）</h3><p>課題と対策 → 平井とMimirの生のやり取りを読む</p></div><div class="bar"><i></i></div></div>
+      <div class="card ag fl" data-step="1" style="--c:var(--gr);--w:28%"><div class="tm">25<small>分</small></div><div><h3>ライブ実践</h3><p>皆さんの業務を1つ取り上げ、その場でAIエージェントに任せる</p></div><div class="bar"><i></i></div></div>
+      <div class="card ag fl" data-step="1" style="--c:var(--oc);--w:6%"><div class="tm">5<small>分</small></div><div><h3>持ち帰り</h3><p>明日から始める最初の一歩</p></div><div class="bar"><i></i></div></div>
+    </div>
+  </div>
+  <aside class="notes">座学は15分だけです。メインは、実際のやり取りのログを読むことと、その場での実践です。</aside>
+</section>
+
+<!-- 生成AIとAIエージェント -->
+<section class="slide">
+  <div class="hd"><div class="lb">BASICS ／ 前提</div><h2>生成AIとAIエージェントの違い</h2></div>
+  <div class="body">
+    <div class="vs">
+      <div class="card col fl" data-step="1" style="--c:var(--sl)">
+        <span class="tg">生成AI（チャット）</span>
+        <h3>聞けば答える相手</h3>
+        <ul><li>1回の質問に、1回の答え</li><li>材料は人がコピーして貼る</li><li>結果を使って作業するのは人</li></ul>
+        <div class="demo">例：「この文章を丁寧にして」<br>→ 直った文章が返ってくる</div>
+      </div>
+      <div class="ar" data-step="1"><svg viewBox="0 0 48 48"><path d="M8 24h30M28 13l11 11-11 11"/></svg></div>
+      <div class="card col hi fr" data-step="1" style="--c:var(--tc)">
+        <span class="tg">AIエージェント</span>
+        <h3>仕事を任せる相手</h3>
+        <ul><li>ゴールを渡すと、手順を自分で組んで進める</li><li>Slack・Drive・Salesforce・カレンダーを自分で読みに行く</li><li>作って、確かめて、直して、報告する</li></ul>
+        <div class="demo">例：「明日の商談の準備を進めたい」<br>→ 先方調査・資料・想定問答まで<b>一式</b>が出てくる</div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">違いは「聞く」か「任せる」かです。次のページで解説動画を流します。</aside>
+</section>
+
+<!-- 解説動画 -->
+<section class="slide">
+  <div class="hd"><div class="lb">VIDEO ／ 6分04秒</div><h2>ClaudeとClaude Codeの違い</h2></div>
+  <div class="vid"><video src="assets/claude-vs-claude-code.mp4" controls preload="metadata"></video></div>
+  <aside class="notes">Mimirの声で作った解説動画です。時間が押していれば、前半の比較〜3つの違いまでで止めます。動画の再生・停止は動画の上をクリック、ページ送りはキーボードの→で行います。</aside>
+</section>
+
+<!-- Claude Code推奨理由（ai-market-snapshot 2枚目をそのまま埋め込み） -->
+<section class="slide raw">
+  <iframe data-src="assets/market/index.html" data-page="2" title="法人・開発者の領域ではClaudeが首位"></iframe>
+  <aside class="notes">10/16時点の市場データです。JetBrains調査でClaude Codeの業務利用が18%から39%に倍増して首位、Stack Overflow調査でも65.5%で首位。米国約7万社の有料利用では、2026年4月にAnthropicがOpenAIを逆転しました。</aside>
+</section>
+
+<!-- エンジニアリング推移 -->
+<section class="slide">
+  <div class="hd"><div class="lb">EVOLUTION ／ 設計対象の推移</div><h2>プロンプトからループへ移った設計の主戦場</h2></div>
+  <div class="body">
+    <div class="evo" data-step="1">
+      <div class="rail"><i></i></div>
+      <div class="stg">
+        <div class="st4" style="--c:var(--sl)"><div class="yr">2020〜</div><div class="dt"></div><div class="card cd"><h3><small>PROMPT</small>プロンプト</h3><div class="q">どう書けば伝わるか。指示文の書き方を工夫する</div><div class="ex">「あなたは営業のプロです。手順は…」と<b>毎回長文で頼む</b></div></div></div>
+        <div class="st4" style="--c:var(--gr)"><div class="yr">2025.06〜</div><div class="dt"></div><div class="card cd"><h3><small>CONTEXT</small>コンテキスト</h3><div class="q">何を渡せば判断できるか。資料・社内ルール・過去のやり取りなど、渡す情報全体を整える</div><div class="ex">会社のルール集・過去の学び・関連資料を<b>最初から持たせる</b></div></div></div>
+        <div class="st4" style="--c:var(--oc)"><div class="yr">2026.02〜</div><div class="dt"></div><div class="card cd"><h3><small>HARNESS</small>ハーネス</h3><div class="q">どう失敗を防ぎ、自分で確かめさせるか。失敗するたびに、二度と起きない仕掛けを足す</div><div class="ex">資料を保存するたびに「見出しの書き方」や「社外秘の社名が残っていないか」を<b>自動でチェック</b></div></div></div>
+        <div class="st4 now" style="--c:var(--tc)"><div class="yr">2026.06〜</div><div class="dt"></div><div class="card cd"><h3><small>LOOP</small>ループ</h3><div class="q">人が呼ばなくても回り、回すほど良くなるか。仕事を拾う・確かめる・記録する・次を決める、を自動で回す</div><div class="ex">1日3回Slackからタスクを拾って登録、<b>毎週AIが自分の改善案を提出</b></div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="fn">出典：Lütke・Karpathy（2025/6）、Anthropic（2025/9）／Hashimoto（2026/2）、OpenAI、Böckeler（2026/4）／Osmani「Loop Engineering」（2026/6）。ループは定義の定まっていない新しい用語</div>
+  <aside class="notes">AIを使いこなす工夫の中心が、指示文の書き方から、渡す情報、失敗を防ぐ環境、回り続ける仕組みへと移ってきました。今日のケースの多くは右の2つです。ループエンジニアリングは提唱者本人も「まだ初期段階」としている新しい言葉なので、今日は「人が承認する改善ループ」という意味で使います。</aside>
+</section>
+
+<!-- プロンプト根拠 -->
+<section class="slide">
+  <div class="hd"><div class="lb">EVIDENCE ／ 公式ガイド</div><h2>細かな指示より文脈が効く最新モデル</h2></div>
+  <div class="body">
+    <div class="ev4">
+      <div class="card evc rise" data-step="1"><div class="src">ANTHROPIC ／ PROMPTING GUIDE</div><h3>強い言葉による過剰反応</h3><p>「CRITICAL」「必ず」のような旧モデル向けの言い回しは、最新モデルでは効きすぎる。普通の言い方に戻すよう推奨</p></div>
+      <div class="card evc rise" data-step="1"><div class="src">ANTHROPIC ／ PROMPTING GUIDE</div><h3>禁止ではなく理由の明示</h3><p>「なぜそうしてほしいか」を添えると、意図を汲んだ応答になる。「禁止」だけより「なぜ禁止か」</p></div>
+      <div class="card evc rise" data-step="1"><div class="src">ANTHROPIC ／ CLAUDE CODE</div><h3>毎回の説明から文脈での受け渡しへ</h3><p>CLAUDE.md・スキル・資料で文脈を渡す。強調を多用すると、かえって埋もれる</p></div>
+      <div class="card evc rise" data-step="1"><div class="src">OPENAI ／ GPT-5 GUIDE</div><h3>曖昧・矛盾した指示ほど逆効果</h3><p>指示に忠実な分、「とにかく徹底的に」が無駄な作業を招いた事例。表現を弱めて改善</p></div>
+    </div>
+    <div class="band" data-step="2">細かな手順より、<span class="g">目的・背景・資料・確認方法</span>を渡す</div>
+  </div>
+  <div class="fn">出典：Anthropic「Prompting best practices」「Best practices for Claude Code」、OpenAI「GPT-5 prompting guide」（いずれも2026年10月時点の公式ドキュメント）。「指示は不要」という意味ではない</div>
+  <aside class="notes">プロンプトを細かく作り込む必要は減っています。ただし「何も書かなくていい」ではありません。強い言葉や細かい手順の代わりに、目的・背景・資料・確認方法を渡す方が効く、というのが正確な言い方です。</aside>
+</section>
+
+
+<!-- 公式ドキュメントの該当箇所 -->
+<section class="slide">
+  <div class="hd"><div class="lb">EVIDENCE ／ 公式ドキュメントの該当箇所</div><h2>Claude公式ガイドの記載内容</h2></div>
+  <div class="body">
+    <div class="docs">
+      <div class="card fl" data-step="1"><div class="cap">PROMPTING BEST PRACTICES ／ platform.claude.com</div><img src="assets/doc-prompting.jpg" alt="Claude公式ガイド（プロンプトのベストプラクティス）"><div class="ja">最新モデルはシステムプロンプトへの反応が強い。<b>「CRITICAL: You MUST…」のような強い言い方は過剰反応を招く</b>ので、「Use this tool when…」程度の普通の言い方にする</div></div>
+      <div class="card fr" data-step="2"><div class="cap">BEST PRACTICES FOR CLAUDE CODE ／ code.claude.com</div><img src="assets/doc-claudecode.jpg" alt="Claude Code公式ガイド（ベストプラクティス）"><div class="ja">どうしても守られない1行だけ「IMPORTANT」で強調する。<b>多くの行を強調すると、どれも目立たなくなる</b>。CLAUDE.mdはチームで育てると価値が積み上がる</div></div>
+    </div>
+  </div>
+  <div class="fn">出典：Anthropic「Prompting best practices」「Best practices for Claude Code」（2026-10-20閲覧）。黄色の枠は当日の画面にMimirが付けた強調。日本語は要約</div>
+  <aside class="notes">実際の公式ドキュメントの該当箇所です。強い言葉で縛るより、普通の言い方と、理由・資料を渡す方が効くと、提供元自身が書いています。</aside>
+</section>
+
+<!-- 4要素 -->
+<section class="slide">
+  <div class="hd"><div class="lb">GAP ／ 見えにくい差</div><h2>成果物の差を生む4つの要素</h2></div>
+  <div class="body">
+    <div class="g4">
+      <div class="card rise" data-step="1" style="--c:var(--tc)"><div class="vo">「その発想が出てこない」</div><div class="dn"></div><h3>渡す単位</h3><p>「この文を直して」で止めず、「商談を取るための準備」まで丸ごと渡す</p></div>
+      <div class="card rise" data-step="1" style="--c:var(--sl)"><div class="vo">「自分のClaude Codeと回答の文量や細かさが違う」</div><div class="dn"></div><h3>持たせる文脈</h3><p>モデルの差ではない。ルール・記憶・手順書（CLAUDE.md・メモリ・スキル）の蓄積の差</p></div>
+      <div class="card rise" data-step="1" style="--c:var(--gr)"><div class="vo">「かなり細かく確認し、指示を出しているのが意外」</div><div class="dn"></div><h3>差し戻す目</h3><p>品質の基準を持つのは人。AIは下書き係。差し戻せないと「AI感の強い資料」で止まる</p></div>
+      <div class="card rise" data-step="1" style="--c:var(--oc)"><div class="vo">「何が自分に足りないのかが分からず、モヤモヤする」</div><div class="dn"></div><h3>育てる発想</h3><p>指摘をその場で直して終わらせず、ルールに変えて二度と言わなくて済むようにする</p></div>
+    </div>
+  </div>
+  <aside class="notes">先日のA社の初回商談の準備を見た人の感想です。差は「ツールの使い方」ではなく、「仕事の渡し方と育て方」にあります。</aside>
+</section>
+
+<!-- 6段階 -->
+<section class="slide">
+  <div class="hd"><div class="lb">MODEL ／ 任せ方の型</div><h2>1つの仕事を任せる6つの段階</h2></div>
+  <div class="body">
+    <div class="cyc">
+      <svg viewBox="0 0 1000 820"><g id="ring" data-step="1"></g></svg>
+      <div class="side">
+        <div class="card fr focus" data-step="2" style="--c:var(--tc)"><h4>① 詰める</h4><p>いきなり作らせない。目的・読み手・ゴールを壁打ちで詰めてから渡す</p></div>
+        <div class="card fr" data-step="2" style="--c:var(--sl)"><h4>② 渡す</h4><p>作業ではなく仕事の単位で。材料とルールも一緒に</p></div>
+        <div class="card fr" data-step="2" style="--c:var(--gr)"><h4>③ つなぐ</h4><p>Slack・Drive・Salesforceに、AIが直接触れる状態に</p></div>
+        <div class="card fr focus" data-step="2" style="--c:var(--tc)"><h4>④ 見る</h4><p>ズレを察知して差し戻す。基準は人が持つ</p></div>
+        <div class="card fr" data-step="2" style="--c:var(--sl)"><h4>⑤ 守る</h4><p>送信・本番書き込み・大量処理は人が押す線を引く</p></div>
+        <div class="card fr focus" data-step="2" style="--c:var(--tc)"><h4>⑥ 育てる</h4><p>指摘をルールに変え、次から最初から効かせる</p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">今日のケースは、特に①詰める・④見る・⑥育てるの3つに焦点を当てています。</aside>
+</section>
+
+<!-- 仕組みの全体像 -->
+<section class="slide">
+  <div class="hd"><div class="lb">ARCHITECTURE ／ 仕組みの全体像</div><h2>Claude Codeと秘書Mimirを構成するファイルと役割</h2></div>
+  <div class="body" style="top:170px">
+    <div class="arch">
+      <div class="colx">
+        <div class="ttl fl" data-step="1">毎回、最初に読み込むもの（文脈）</div>
+        <div class="card cd2 fl" data-step="1" style="--c:var(--tc)"><div class="f">CLAUDE.md</div><h4>会社の基本ルール集</h4><p>事業・組織・作業場所・機密の扱い・2社の使い分け・口調</p></div>
+        <div class="card cd2 fl" data-step="1" style="--c:var(--tc)"><div class="f">.claude/agents/secretary.md</div><h4>秘書の人格と行動原則</h4><p>例：「同じ指摘が2回続いたら、差分修正をやめてゼロから作り直す」（CASE 01）</p></div>
+        <div class="card cd2 fl" data-step="1" style="--c:var(--tc)"><div class="f">memory/（約130件）＋ MEMORY.md（目次）</div><h4>失敗から学んだメモ</h4><p>例：「数字は検算してから出す」「人名の漢字は推測で書かない」</p></div>
+      </div>
+      <div class="core pop" data-step="2"><div class="pulse"></div><h3>Claude Code</h3><div style="font-size:20px;color:#E9A383;margin-top:6px;font-weight:700">デスクトップアプリ</div><p>中身は同じClaude。<br>左の文脈を読み込み、<br>右の手足を使って、<br>「秘書Mimir」として動く</p></div>
+      <div class="colx">
+        <div class="ttl fr" data-step="3">必要なときに呼び出すもの（手足）</div>
+        <div class="card cd2 fr" data-step="3" style="--c:var(--sl)"><div class="f">.claude/skills・commands（34本）</div><h4>業務ごとの手順書</h4><p>例：火曜の営業ポスト、Board準備、動画制作、勤怠入力</p></div>
+        <div class="card cd2 fr" data-step="3" style="--c:var(--sl)"><div class="f">コネクタ（MCP）</div><h4>社内ツールへの接続</h4><p>Slack・Gmail・カレンダー・Drive・Salesforceを直接読み書き</p></div>
+        <div class="card cd2 fr" data-step="3" style="--c:var(--sl)"><div class="f">定期実行（7本）</div><h4>人が呼ばなくても動く仕事</h4><p>1日3回のSlack→タスク台帳、朝ブリーフ、毎週の改善提案</p></div>
+      </div>
+    </div>
+    <div class="archb">
+      <div class="card rise" data-step="4" style="border-left:8px solid var(--gr)"><b>自動の見張り（フック）</b><span>起動時に会話ログを保存（CASE 02）／資料を保存するたびに見出しの書き方を点検</span></div>
+      <div class="card rise" data-step="4" style="border-left:8px solid var(--gr)"><b>記録</b><span>Mimir/sessions/ に全会話（1,657件）。指摘を受けたら memory に追記し、次回から最初に効かせる</span></div>
+    </div>
+  </div>
+  <div class="fn">※件数は2026-10-20時点。ファイル名はすべて Documents/claude/ 配下</div>
+  <aside class="notes">「秘書の行動原則に書いてある」と言っているのは、.claude/agents/secretary.md というファイルです。Claude Code自体は皆さんのものと同じで、違いは左の3つ（毎回読み込む文脈）と、右の3つ（呼び出せる手足）の蓄積です。</aside>
+</section>
+
+<!-- 対象範囲 -->
+<section class="slide">
+  <div class="hd"><div class="lb">SCOPE ／ 今日の範囲</div><h2>本日扱う領域と扱わない領域</h2></div>
+  <div class="body">
+    <div class="two">
+      <div class="card pane fl" data-step="1" style="--c:var(--tc)">
+        <span class="tg">今日扱う：AIの理解で変わる部分</span>
+        <h3>誰でも身につけられる技術</h3>
+        <ul><li>AIの癖を知る（もっともらしい一般論・推測の事実化・勝手な省略・同じミスの繰り返し）</li><li>癖を先回りで潰す渡し方（器・ルール・出典タグ・根拠の型）</li><li>ズレを二度と起こさない仕組み（横展開・ゼロベース・ルール化）</li></ul>
+      </div>
+      <div class="card pane dim fr" data-step="1" style="--c:var(--muted)">
+        <span class="tg">今日扱わない：業務経験で変わる部分</span>
+        <h3>各自の業務知識・判断</h3>
+        <ul><li>先方の状況に合わせて提案の型を選ぶ判断</li><li>計算上は正しくても実行できない計画を見抜く目</li><li>場や相手の立場を読む感覚</li></ul>
+      </div>
+    </div>
+  </div>
+  <div class="fn">見る目は各自の業務知識。今日はそれをAIに乗せる技術の話</div>
+  <aside class="notes">判断そのものは各自の業務経験です。今日は、その判断をAIに渡し、二度と言わなくて済むようにする技術を扱います。</aside>
+</section>
+
+<!-- ================= ケース ================= -->
+<!-- ===== CASE 01 ゼロベース ===== -->
+<section class="slide sec">
+  <div class="bigno">01</div>
+  <div class="tx"><div class="k2">CASE 01 ／ 見る・育てる</div><div class="t2">同じ指摘の繰り返しからのゼロベース再構築</div><div class="s2">差分修正を重ねても、根本のズレは直らない</div><div class="bar2"></div></div>
+  <div class="pg"><span class="cur">01 ゼロベース</span><span class="">02 ログ蓄積</span><span class="">03 見積</span><span class="">04 初回商談</span><span class="">05 メール監視</span><span class="">06 動画</span></div>
+  
+</section>
+<section class="slide">
+  <div class="hd"><div class="lb">CASE 01 ／ 課題と対策</div><h2>2回続いた指摘での差分修正の打ち切り</h2></div>
+  <div class="body">
+    <div class="two" style="grid-template-columns:1.05fr .95fr">
+      <div class="steps">
+        <div class="card fl" data-step="1" style="--c:var(--tc);grid-template-columns:150px 1fr"><h4>課題</h4><p>「AI感がある」と同じ指摘を何度しても、成果物が変わらない。表面の手直しが積み上がるだけ</p></div>
+        <div class="card fl" data-step="2" style="--c:var(--sl);grid-template-columns:150px 1fr"><h4>ルール</h4><p>同種の指摘が2回続いたら、差分修正をやめてゼロから作り直す（.claude/agents/secretary.md の行動原則に明記）</p></div>
+        <div class="card fl" data-step="2" style="--c:var(--sl);grid-template-columns:150px 1fr"><h4>手順</h4><p>①議論を整理 → ②伝えたい本質を再確認 → ③方針を宣言 → ④ゼロから書き直し</p></div>
+        <div class="card fl" data-step="3" style="--c:var(--gr);grid-template-columns:150px 1fr"><h4>適用例</h4><p>月次締めメッセージ（平井名義）。AIの解釈ではなく、<b>平井が実際に投稿した過去の文章</b>を土台に作り直し</p></div>
+      </div>
+      <div class="card pane fr" data-step="4" style="--c:var(--tc)">
+        <span class="tg">月次締めメッセージ ／ ボスの入力回数</span>
+        <div class="vbars">
+          <div class="c" style="--h:100%;--k:0"><b>13</b><i></i></div>
+          <div class="c" style="--h:38%;--k:1"><b>5</b><i></i></div>
+          <div class="c hi" style="--h:46%;--k:2"><b>6</b><i></i></div>
+          <div class="c" style="--h:23%;--k:3"><b>3</b><i></i></div>
+          <div class="c" style="--h:15%;--k:4"><b>2</b><i></i></div>
+        </div>
+        <div class="vbars-l"><span>5月</span><span>6月</span><span class="tc">7月</span><span>8月</span><span>9月</span></div>
+        <div class="def">7月版で「AI感」の指摘が2回続き、ゼロから作り直し。<b>8月以降、AI感の指摘はゼロ</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="fn">出典：月次締めメッセージの各セッション（Mimir/sessions/ 0f239953・ea6737be・10bfd4e5・77e5749a・4317c999）。入力回数は元ログ（jsonl）から計測</div>
+  <aside class="notes">同じ指摘を何度しても変わらないときは、差分修正の起点そのものがズレています。2回続いたらゼロから作り直す、とルールにしました。締めメッセージでは、AIに自分の解釈で寄せさせるのをやめ、私が実際に書いた過去の投稿を土台にさせています。それ以降、AI感の指摘は出ていません。</aside>
+</section>
+<section class="slide withmet">
+  <div class="hd"><div class="lb">CASE 01 ／ 生のやり取り</div><h2>7月の締めメッセージでの作り直し</h2></div>
+  <div class="met"><div><span class="l">ボスの入力</span><span class="v"><span data-count="6">6</span><em>回</em></span><span class="s">7月版のセッション</span></div><div><span class="l">期間</span><span class="v">1<em>日</em></span><span class="s">8/1</span></div><div><span class="l">実稼働</span><span class="v"><span data-count="0.4" data-dec="1">0.4</span><em>時間</em></span><span class="s">10分以上の空白を除く</span></div></div>
+  <div class="body">
+    <div class="lg">
+      <div class="chat">
+        <div class="bb boss" data-step="1"><span class="n">1</span><span class="who">ボス　6/2 00:57（最初の依頼）</span>AI感のあるメッセージはNGで、多少は人肌があり私が書いたんだというのが伝わるようにしたい</div>
+        <div class="bb boss" data-step="2"><span class="n">2</span><span class="who">ボス　8/1 13:48</span>「ただ、中身は「何も起きなかった月」ではありません。」AIが書いた表現っぽく見えてしまう。</div>
+        <div class="bb boss" data-step="2"><span class="who">ボス　14:02</span>「◯◯です。」が多い。…これ、締めメッセージのルールとして伝えてたと記憶してるけど、ちゃんと守れてる？ AI感が出てると感じる。</div>
+        <div class="bb ai" data-step="3"><span class="who">Mimir　14:03</span>2回続けて「AI感」を指摘されました。差分修正をやめます。…ゼロから組み直す前に、ボスが実際に書いた過去の締めメッセージを取ってきます。</div>
+        <div class="bb ai" data-step="3"><span class="who">Mimir　14:04</span>代筆前に直近の実物を読む、を手順として固定しました。今回それをやっていれば、2往復ぶんの手戻りは起きていませんでした。</div>
+        <div class="bb boss" data-step="4"><span class="n">3</span><span class="who">ボス　14:10（作り直し後）</span>デジショクコメントの自分たちというのが何を指してるのか？がわかりづらい。</div>
+        <div class="bb boss" data-step="5"><span class="n">4</span><span class="who">ボス　8/31 19:32（翌月）</span>平井の表現を守るなどのこれまでのルールは踏襲されてる？</div>
+      </div>
+      <div class="why">
+        <div class="card fr" data-step="1"><div class="n">1</div><div><div class="lb2">詰める</div><h4>NGの基準を最初に渡す</h4><p>「AI感はNG」「普段のSlackはドライ」。避けたいものと、その理由を先に言う</p></div></div>
+        <div class="card fr" data-step="2"><div class="n">2</div><div><div class="lb2">見る</div><h4>どこが、なぜダメかを具体的に</h4><p>該当の一文を引用して差し戻す。「伝えたはずのルールを守れているか」も問う</p></div></div>
+        <div class="card fr" data-step="3"><div class="n">3</div><div><div class="lb2">育てる</div><h4>土台ごと取り替える</h4><p>ルールの文章より、本人の実物の方が確実。以後の手順として固定</p></div></div>
+        <div class="card fr" data-step="4"><div class="n">4</div><div><div class="lb2">見る</div><h4>指摘の質が変わったら前進</h4><p>作り直し後は、トーンではなく中身の指摘へ。翌月はルールの踏襲を点検させる</p></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="fn">出典：Mimir/sessions/ 0f239953（6/2）、10bfd4e5（8/1）、77e5749a（8/31）。抜粋は原文のまま（…は中略）</div>
+  <aside class="notes">ポイントは、2回目の指摘でAIの側から「差分修正をやめます」と切り替えていることです。ルールとして持たせておけば、私が言わなくても切り替わります。</aside>
+</section>
+
+<!-- ===== CASE 02 ログ蓄積 ===== -->
+
+<!-- ===== CASE 02 ログ蓄積 ===== -->
+<section class="slide sec">
+  <div class="bigno">02</div>
+  <div class="tx"><div class="k2">CASE 02 ／ 育てる</div><div class="t2">30日で消える会話ログの恒久保存</div><div class="s2">過去のやり取りを、AI自身が検索できる資産に</div><div class="bar2"></div></div>
+  <div class="pg"><span class="done">01 ゼロベース</span><span class="cur">02 ログ蓄積</span><span class="">03 見積</span><span class="">04 初回商談</span><span class="">05 メール監視</span><span class="">06 動画</span></div>
+  
+</section>
+<section class="slide">
+  <div class="hd"><div class="lb">CASE 02 ／ 課題と対策</div><h2>会話ログの自動蓄積と検索への活用</h2></div>
+  <div class="body">
+    <div class="ps">
+      <div class="card fl" data-step="1" style="--c:var(--tc)"><span class="tg">課題</span><h3>過去の会話の中身が消失</h3><p>Claude Codeの会話は30日で自動削除される仕様。サイドバーにタイトルだけ残り、中身は復元できない</p></div>
+      <div class="ar" data-step="2"><svg viewBox="0 0 48 48"><path d="M8 24h30M28 13l11 11-11 11"/></svg></div>
+      <div class="card fl" data-step="2" style="--c:var(--sl)"><span class="tg">対策</span><h3>Claude Code起動時の会話の自動保存</h3><ul><li>起動時に動く仕組み（フック）で、未保存分だけを変換</li><li>思考過程やツールの出力は除き、会話だけを残す</li><li>保存期間を30日から365日へ延長</li></ul></div>
+      <div class="ar" data-step="3"><svg viewBox="0 0 48 48"><path d="M8 24h30M28 13l11 11-11 11"/></svg></div>
+      <div class="card fl res" data-step="3" style="--c:var(--gr)"><span class="tg">結果</span><h3>209件から1,657件の会話資産</h3><p>「前に整理したはず」の数字を、AIが過去ログから一発で検索。毎週の改善提案の材料にも</p></div>
+    </div>
+    <div class="flow" data-step="4" style="--c:var(--tc)">
+      <div class="fn2"><span class="ix">01</span><b>Claude Code起動</b><span>毎日使う＝実質毎日同期</span></div><div class="fx"></div>
+      <div class="fn2"><span class="ix">02</span><b>自動変換</b><span>未保存分だけ・起動を止めない</span></div><div class="fx"></div>
+      <div class="fn2"><span class="ix">03</span><b>Mimir/sessions/</b><span>1会話＝1ファイル</span></div><div class="fx"></div>
+      <div class="fn2 hl"><span class="ix">04</span><b>検索・改善の材料</b><span>人はObsidianで、AIはgrepで</span></div>
+    </div>
+  </div>
+  <aside class="notes">6/15、過去のセッションを開いたら中身が消えていました。30日で消える仕様です。その日のうちに、起動のたびに自動でMarkdownにして溜める仕組みを作りました。構築自体は11分です。</aside>
+</section>
+<section class="slide withmet">
+  <div class="hd"><div class="lb">CASE 02 ／ 生のやり取り</div><h2>仕様の確認から仕組み化までの流れ</h2></div>
+  <div class="met"><div><span class="l">ボスの入力</span><span class="v"><span data-count="7">7</span><em>回</em></span><span class="s">確認・追加依頼を含む</span></div><div><span class="l">期間</span><span class="v">11<em>分</em></span><span class="s">構築 6/15 20:48〜20:59</span></div><div><span class="l">実稼働</span><span class="v"><span data-count="0.4" data-dec="1">0.4</span><em>時間</em></span><span class="s">6/15〜7/1の確認まで含む</span></div></div>
+  <div class="body">
+    <div class="lg">
+      <div class="chat">
+        <div class="bb boss" data-step="1"><span class="n">1</span><span class="who">ボス　6/15 16:11</span>過去のセッションを確認しに行ったら、スクショのような形でやり取りがすべて消えていた。これはクロードコードの仕様？</div>
+        <div class="bb ai" data-step="1"><span class="who">Mimir　16:12</span>ディスクを実際に見て確認しました。結論から言うと、仕様です。…30日を過ぎた古いファイルは自動削除されます。</div>
+        <div class="bb boss" data-step="2"><span class="n">2</span><span class="who">ボス　20:48</span>永続化するような方法はない？ Obsidianを使ってとか。</div>
+        <div class="bb ai" data-step="2"><span class="who">Mimir　20:50</span>永続化は可能。…「起動時に自動同期」（推奨）／「OSレベルで毎日定刻」／「手動コマンドのみ」</div>
+        <div class="bb ai" data-step="3"><span class="who">Mimir　20:59</span>クロード起動のたびに未保存分を自動書き出し。起動は一切ブロックしません</div>
+        <div class="bb boss" data-step="4"><span class="n">3</span><span class="who">ボス　6/19 10:49</span>設定してから数日経過して…ちゃんと永続化処理されてる？</div>
+        <div class="bb ai" data-step="4"><span class="who">Mimir　10:50</span>完全に動いています。証拠が3つ揃いました。</div>
+      </div>
+      <div class="why">
+        <div class="card fr" data-step="1"><div class="n">1</div><div><div class="lb2">確かめる</div><h4>原因を推測せず、実物を見せる</h4><p>「仕様か？」と聞き、AIにディスクを確認させてから対策を考える</p></div></div>
+        <div class="card fr" data-step="2"><div class="n">2</div><div><div class="lb2">選ぶ</div><h4>方式の比較はAI、決めるのは人</h4><p>手段の候補（Obsidian）だけ示し、3案の長所・短所を出させて選ぶ</p></div></div>
+        <div class="card fr" data-step="4"><div class="n">3</div><div><div class="lb2">見る</div><h4>作らせっぱなしにしない</h4><p>数日後に「本当に動いているか」を確認させる</p></div></div>
+        <div class="card fr" data-step="5"><div class="n">4</div><div><div class="lb2">育てる</div><h4>使わなかった失敗もルールに</h4><p>9/18、過去ログを探さず3往復した件に「なぜか分析し、次回以降改善して」→「前にやったはず＝まず過去ログを検索」がルールに</p></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="fn">出典：Mimir/sessions/2026-06-15_セッションの永続保持_c206a3cf、2026-09-17_ST_Board_MTG準備_7d91161f。抜粋は原文のまま（…は中略）</div>
+  <aside class="notes">ポイントは3つです。原因を推測で埋めずにAIに確認させること。方式の比較はAIに出させて、選ぶのは自分。作った後に動いているかを確認すること。そして、蓄積したログを使わなかった失敗まで、ルールに変えています。</aside>
+</section>
+
+<!-- ===== CASE 03 BREXA見積 ===== -->
+<section class="slide sec">
+  <div class="bigno">03</div>
+  <div class="tx"><div class="k2">CASE 03 ／ 詰める・見る</div><div class="t2">4.5億円の見積を検算し尽くした手法</div><div class="s2">BREXA Beyond：「もう一度レビュー」ではなく、物差しを増やす</div><div class="bar2"></div></div>
+  <div class="pg"><span class="done">01 ゼロベース</span><span class="done">02 ログ蓄積</span><span class="cur">03 見積</span><span class="">04 初回商談</span><span class="">05 メール監視</span><span class="">06 動画</span></div>
+  
+</section>
+<section class="slide withmet">
+  <div class="hd"><div class="lb">CASE 03 ／ 課題と対策</div><h2>見積精度を上げた5つの検算手法</h2></div>
+  <div class="met"><div><span class="l">ボスの入力</span><span class="v"><span data-count="146">146</span><em>回</em></span><span class="s">分岐ログを除く</span></div><div><span class="l">期間</span><span class="v">約4<em>週間</em></span><span class="s">8/20〜9/16</span></div><div><span class="l">実稼働</span><span class="v"><span data-count="19.5" data-dec="1">19.5</span><em>時間</em></span><span class="s">10分以上の空白を除く</span></div></div>
+  <div class="body">
+    <div class="two" style="grid-template-columns:.92fr 1.08fr">
+      <div class="card pane fl" data-step="1" style="--c:var(--tc)">
+        <span class="tg">見積額の推移</span>
+        <div class="mb2">
+          <div class="r"><span>8/27 初回提出</span><div class="tr"><i style="--w:61.5%;--k:0"></i></div><b>2億7,844万円</b></div>
+          <div class="r"><span>9/3 第10版</span><div class="tr"><i style="--w:90.5%;--k:1"></i></div><b>4億967万円</b></div>
+          <div class="r me"><span>9/3 最終</span><div class="tr"><i style="--w:100%;--k:2"></i></div><b>4億5,264万円</b></div>
+        </div>
+        <div class="def">最終 <b>467.2人月</b> ／ 公開統計（IPA・JUAS）の中央値 <b>467.4人月</b><br>初回は誤り30件。根拠のある数字は全体の8.6%だけ</div>
+      </div>
+      <div class="steps">
+        <div class="card fr" data-step="2" style="--c:var(--tc)"><div class="o">1</div><h4>誤りの型分類</h4><p>自分の誤り30件を4つの型に分け、全数点検。その場で必須要件の未達など11件を追加で発見</p></div>
+        <div class="card fr" data-step="2" style="--c:var(--sl)"><div class="o">2</div><h4>上下2方式の積算</h4><p>工数の積み上げと要員計画（月×ポジション）で別々に積む。差33人月＝漏れていた工数</p></div>
+        <div class="card fr" data-step="2" style="--c:var(--gr)"><div class="o">3</div><h4>競合へのなりきり</h4><p>決算資料から単価を逆算し、競合の担当者として提案書を作成。勝ち筋を価格から転換</p></div>
+        <div class="card fr" data-step="2" style="--c:var(--oc)"><div class="o">4</div><h4>公開統計との突き合わせ</h4><p>IPA・JUASの工程比率と3%刻みで比較。画面単位・機能単位・非機能でも検算</p></div>
+        <div class="card fr" data-step="2" style="--c:var(--tc)"><div class="o">5</div><h4>3つのAIでの発注者レビュー</h4><p>Gemini・ChatGPT・Claudeに発注者の立場で同じ問いを投げ、評価の差と共通の指摘を確認</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="fn">出典：Mimir/sessions/ のBeyond見積セッション（8/20〜9/16）、output/sales/brexa/。実数は元ログ（jsonl）から計測</div>
+  <aside class="notes">初回の見積は誤り30件、根拠のある数字は8.6%だけでした。「もう一度レビュー」では同じ思い込みで二度読むだけなので、物差しを増やして検算しました。最終額は公開統計の中央値とほぼ一致しています。</aside>
+</section>
+<section class="slide withmet">
+  <div class="hd"><div class="lb">CASE 03 ／ 生のやり取り①</div><h2>誤り30件の型分類と要員計画での積み直し</h2></div>
+  <div class="met"><div><span class="l">ボスの入力</span><span class="v"><span data-count="14">14</span><em>回</em></span><span class="s">このセッション全体</span></div><div><span class="l">期間</span><span class="v">6<em>日</em></span><span class="s">8/21〜8/26</span></div><div><span class="l">実稼働</span><span class="v"><span data-count="2.3" data-dec="1">2.3</span><em>時間</em></span><span class="s">10分以上の空白を除く</span></div></div>
+  <div class="body">
+    <div class="lg">
+      <div class="chat">
+        <div class="bb boss" data-step="1"><span class="n">1</span><span class="who">ボス　8/26 10:19</span>結構な漏れやズレがあって見積もり提案書の品質として怖い。…まだ漏れやズレがあるのでは？と感じている。どう品質を上げられるかを考えてほしい。</div>
+        <div class="bb ai" data-step="1"><span class="who">Mimir　10:20</span>「もう一度レビューする」では同じ思い込みで二度読むだけなので、仕組みで潰します。</div>
+        <div class="bb ai" data-step="2"><span class="who">Mimir　10:26</span>点検したら新たに11件出ました。うち4件は先方が「必須」と明記した項目の未達です。…私の誤り30件を型で分けると収束します。</div>
+        <div class="bb boss" data-step="3"><span class="n">2</span><span class="who">ボス　11:22</span>一度０ベースで工数と金額を見積もり直してほしい。…横軸に月、縦にポジションで試算できないかな。</div>
+        <div class="bb ai" data-step="3"><span class="who">Mimir　11:24</span>要員計画から積むと288.0人月。工数積み上げ（255.4）と33人月ずれます。どちらが正しいか検証します。</div>
+        <div class="bb ai" data-step="4"><span class="who">Mimir　11:31</span>要員計画で積んだ値は、工数積み上げに「漏れていた分」を足した値とほぼ一致します。…従来の当社見積もバッファゼロでした。</div>
+      </div>
+      <div class="why">
+        <div class="card fr" data-step="1"><div class="n">1</div><div><div class="lb2">見る</div><h4>違和感をそのまま言葉に</h4><p>「怖い」「まだあるのでは」。根拠がなくても、違和感は差し戻す理由になる</p></div></div>
+        <div class="card fr" data-step="2"><div class="n">2</div><div><div class="lb2">見る</div><h4>再レビューより原因の型</h4><p>個々の誤りを直すのでなく、誤りの型を出させて全数点検へ</p></div></div>
+        <div class="card fr" data-step="3"><div class="n">3</div><div><div class="lb2">詰める</div><h4>別の物差しで積み直させる</h4><p>上から積んだものを、下から（月×人）も積ませて差を見る</p></div></div>
+        <div class="card fr" data-step="4"><div class="n">4</div><div><div class="lb2">育てる</div><h4>以後の見積の標準に</h4><p>「上下2方式で積んで差を見る」「根拠を3つの型で示す」を恒久ルール化</p></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="fn">出典：Mimir/sessions/2026-08-21_Beyond見積の更新と分析_67222aef（発言日はjsonlで8/26と確認）。抜粋は原文のまま（…は中略）</div>
+  <aside class="notes">「怖い」という感覚だけで差し戻しています。根拠がなくても、違和感は差し戻す理由になります。AIは「もう一度見ます」と言いがちですが、それでは同じ思い込みで読むだけです。</aside>
+</section>
+<section class="slide withmet">
+  <div class="hd"><div class="lb">CASE 03 ／ 生のやり取り②</div><h2>競合視点での忖度の排除</h2></div>
+  <div class="met"><div><span class="l">ボスの入力</span><span class="v"><span data-count="55">55</span><em>回</em></span><span class="s">関係3セッション全体</span></div><div><span class="l">期間</span><span class="v">7<em>日</em></span><span class="s">8/20〜8/26</span></div><div><span class="l">実稼働</span><span class="v"><span data-count="8.0" data-dec="1">8.0</span><em>時間</em></span><span class="s">10分以上の空白を除く</span></div></div>
+  <div class="body">
+    <div class="lg">
+      <div class="chat">
+        <div class="bb boss" data-step="1"><span class="n">1</span><span class="who">ボス　8/20 18:24</span>サンアスタリスク社の実績から彼らがやるといくらになるか？の仮説を立てて、そことの差分を見たい。</div>
+        <div class="bb ai" data-step="1"><span class="who">Mimir　20:39</span>平均年収626万円（有報）…粗利率48.5%（決算短信）で割り戻す → 126.6万円/人月</div>
+        <div class="bb boss" data-step="2"><span class="n">2</span><span class="who">ボス　8/21 01:46</span>毎回サンアスタリスク社の見積もり工数がシードテックよりも高い理由はなんで？…忖度しているならそれは完全にフラットに見てほしい。</div>
+        <div class="bb ai" data-step="2"><span class="who">Mimir　01:48</span>忖度していました。フラットに積み直すと逆転します。…価格でも工数でも、当社は勝てません。</div>
+        <div class="bb boss" data-step="3"><span class="n">3</span><span class="who">ボス　02:08</span>マスタスケジュールもサンアスタリスク社が考えているもの。ということは、彼らが出す提案はこのスケジュールにぴったり合う提案になると思う。</div>
+        <div class="bb ai" data-step="3"><span class="who">Mimir　02:10</span>「計画どおりやります」しか言えない相手に対し、当社は…成立する代替案を出せる唯一の立場です。</div>
+        <div class="bb boss" data-step="4"><span class="who">ボス　02:47</span>めちゃくちゃ良い示唆。その線で提案の設計を進めよう。</div>
+      </div>
+      <div class="why">
+        <div class="card fr" data-step="1"><div class="n">1</div><div><div class="lb2">詰める</div><h4>公開情報から相手を推定させる</h4><p>決算短信・有価証券報告書から単価を逆算させ、仮説を立てる</p></div></div>
+        <div class="card fr" data-step="2"><div class="n">2</div><div><div class="lb2">見る</div><h4>毎回自社有利なら疑う</h4><p>AIは依頼者に都合のよい結論に寄りやすい。「忖度していないか」と直接聞く</p></div></div>
+        <div class="card fr" data-step="3"><div class="n">3</div><div><div class="lb2">渡す</div><h4>相手の立場で書かせる</h4><p>競合の担当者として提案書を書かせ、それに勝てるかを検証</p></div></div>
+        <div class="card fr" data-step="4"><div class="n">4</div><div><div class="lb2">結果</div><h4>勝ち筋を価格から転換</h4><p>「計画を検証し、代替案を出せる第三者」という立ち位置で提案を設計</p></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="fn">出典：Mimir/sessions/2026-08-20_BREXA_Beyond提案書作成_4a2dd7a5。抜粋は原文のまま（…は中略）。競合の金額線は9/3に破棄し、最終の根拠は公開統計に移行</div>
+  <aside class="notes">AIは、依頼している側に都合のよい結論に寄りやすい癖があります。毎回自社が有利に出るなら、まず忖度を疑ってください。ここでAIは「忖度していました」と認めています。</aside>
+</section>
+<section class="slide withmet">
+  <div class="hd"><div class="lb">CASE 03 ／ 生のやり取り③</div><h2>公開統計との3%刻みの突き合わせ</h2></div>
+  <div class="met"><div><span class="l">ボスの入力</span><span class="v"><span data-count="42">42</span><em>回</em></span><span class="s">このセッション全体</span></div><div><span class="l">期間</span><span class="v">9<em>日</em></span><span class="s">9/2〜9/10</span></div><div><span class="l">実稼働</span><span class="v"><span data-count="5.4" data-dec="1">5.4</span><em>時間</em></span><span class="s">10分以上の空白を除く</span></div></div>
+  <div class="body">
+    <div class="lg">
+      <div class="chat">
+        <div class="bb boss" data-step="1"><span class="n">1</span><span class="who">ボス　9/2 18:54</span>ミーミルの感覚と、現場で先方と話したうえで私が得た感覚に開きがありそう。…「安すぎるのでは？この見積もりで大丈夫か？」というのが評価だったと思う。</div>
+        <div class="bb ai" data-step="1"><span class="who">Mimir　18:56</span>A. 根拠のある項目をボトムアップで積み直す（私の推奨）／B. 工程比率を一般水準に合わせて構造から引き直す</div>
+        <div class="bb boss" data-step="2"><span class="n">2</span><span class="who">ボス　9/3 00:23</span>AとBを両方並行して実施し、突き合わせて最も良い精緻な解を出したい。</div>
+        <div class="bb ai" data-step="2"><span class="who">Mimir　00:32</span>突き合わせは工程単位で、差20%超の工程だけ精査します。</div>
+        <div class="bb boss" data-step="3"><span class="n">3</span><span class="who">ボス　00:50</span>差20%だけ取り上げて精査だと不安。母数が大きいので、差3%等もっと精緻に見たい。</div>
+        <div class="bb ai" data-step="4"><span class="who">Mimir　01:13〜01:19</span>2〜5位は 8/28 の先方指摘とそのまま重なります。…5区分が±3pt以内に収まりました。唯一、結合テストが両方の物差しで薄く…</div>
+      </div>
+      <div class="why">
+        <div class="card fr" data-step="1"><div class="n">1</div><div><div class="lb2">渡す</div><h4>現場の感覚をAIに渡す</h4><p>AIは商談の空気を知らない。「リーンな体制」の裏の意味を言葉にして渡す</p></div></div>
+        <div class="card fr" data-step="2"><div class="n">2</div><div><div class="lb2">詰める</div><h4>二択にせず両方やらせる</h4><p>推奨案を選ぶのでなく、独立に積んだ2つを突き合わせる</p></div></div>
+        <div class="card fr" data-step="3"><div class="n">3</div><div><div class="lb2">見る</div><h4>精査の基準は人が締める</h4><p>AIが置いた「差20%」を「差3%」へ。母数が大きいほど小さな差が効く</p></div></div>
+        <div class="card fr" data-step="4"><div class="n">4</div><div><div class="lb2">結果</div><h4>先方の指摘箇所と一致</h4><p>薄いと出た工程が先方の指摘と重なり、最終額は公開統計の中央値とほぼ一致</p></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="fn">出典：Mimir/sessions/2026-09-02_Beyond見積もり⑤_e5950bf2（18:56は同じ会話の分岐ログ4f38337f）。公開統計＝IPA「ソフトウェア開発分析データ集2022」、JUAS「ソフトウェアメトリックス調査」</div>
+  <aside class="notes">AIが提案してきた「差20%超だけ精査」を、私が「差3%」まで締めています。基準を決めるのは人です。結果、薄いと判定された工程は、先方が商談で指摘していた箇所とそのまま重なりました。</aside>
+</section>
+
+
+<section class="slide">
+  <div class="hd"><div class="lb">CASE 03 ／ 生のやり取り④</div><h2>3つのAIでの発注者視点レビュー</h2></div>
+  <div class="body" style="top:168px">
+    <div class="qbox rise" data-step="1"><b>9/3 夜、3つのAIに同じ問い（Gemini・ChatGPT・Claude）</b>　ベンダーに大型システムの見積もり依頼を行った。「シードテック_Beyond派遣フロント_ご提案書_20260903.pdf」がベンダーからの最終提案書。…①金額が妥当か？ ②実現性はあるか？ ③矛盾してる点などはないか？</div>
+    <div class="ai3">
+      <div class="card rise" data-step="2"><div class="src">GEMINI</div><blockquote>「非常に現実的で、地に足の着いた手堅い提案」</blockquote><p>金額は「妥当な水準」。一方で矛盾点を4つ指摘</p></div>
+      <div class="card rise" data-step="2" style="border:3px solid var(--tc)"><div class="src">CHATGPT ／ 16分27秒の検証</div><blockquote>「現状のまま発注・契約するのは危険です。」</blockquote><p>RFP全体に対する価格の妥当性は「判定不能」</p></div>
+      <div class="card rise" data-step="2"><div class="src">CLAUDE ／ 9/3 23:41</div><blockquote>「金額以前の論点を素通りしています。」</blockquote><p>RFPの開発方針と提案の骨格の食い違いを指摘</p></div>
+    </div>
+    <div class="mx rise" data-step="3">
+      <div class="h">指摘された論点</div><div class="h">Gemini</div><div class="h">ChatGPT</div><div class="h">Claude</div>
+      <div class="rl">非機能要件（稼働率・RPO等）の水準引き下げ</div><div class="ck">●</div><div class="ck">●</div><div class="ck">●</div>
+      <div class="rl">RFP必須機能の見積対象外</div><div class="ck">●</div><div class="ck">●</div><div class="no">―</div>
+      <div class="rl">開発手法の食い違い（アジャイル／ウォーターフォール）</div><div class="ck">●</div><div class="no">―</div><div class="ck">●</div>
+    </div>
+  </div>
+  <div class="fn">出典：Gemini・ChatGPTの会話履歴（2026-09-03）、Mimir/sessions/2026-09-03_Beyond派遣フロント提案書レビュー_0b1f0b3e。引用は原文のまま。翌朝、金額・スケジュール・要件の3観点で再度レビュー</div>
+  <aside class="notes">最終版を出す直前の夜、自分が発注者になったつもりで、3つのAIに同じ問いを投げています。同じ提案書でも、Geminiは「手堅い」、ChatGPTは「このままでは危険」と評価が割れました。1つのAIの評価を鵜呑みにせず、複数に聞いて、共通して出た指摘を優先して潰します。作ったAIと同じAIに聞くと、甘くなりがちです。</aside>
+</section>
+
+<!-- ===== CASE 04 A社 初回商談 ===== -->
+<section class="slide sec">
+  <div class="bigno">04</div>
+  <div class="tx"><div class="k2">CASE 04 ／ 詰める・見る</div><div class="t2">初回商談当日の提案一式の作り直し</div><div class="s2">A社（訪日ファミリー向けAIガイド構想）：判断から約1時間半で資料・試作・動画まで</div><div class="bar2"></div></div>
+  <div class="pg"><span class="done">01 ゼロベース</span><span class="done">02 ログ蓄積</span><span class="done">03 見積</span><span class="cur">04 初回商談</span><span class="">05 メール監視</span><span class="">06 動画</span></div>
+  
+</section>
+<section class="slide">
+  <div class="hd"><div class="lb">CASE 04 ／ 当日の流れ</div><h2>10月13日 14:57から16:21までの84分</h2></div>
+  <div class="body">
+    <div class="tl" data-step="1">
+      <div class="ln"><i></i></div>
+      <div class="ev">
+        <div class="e hi" style="--c:var(--tc);--k:0"><div class="tm">14:57</div><div class="bx"><b>「今の資料では決まらない」</b><span>先方サイトと診断を自分で確認して判断</span></div><div class="dt"></div></div>
+        <div class="e" style="--c:var(--sl);--k:1"><div class="tm">15:08</div><div class="bx"><b>調査・資料16枚・診断試作</b><span>AI2体で市場・ペルソナ・競合を並行調査</span></div><div class="dt"></div></div>
+        <div class="e" style="--c:var(--sl);--k:2"><div class="tm">15:42</div><div class="bx"><b>アプリ試作</b><span>旅の全行程の画面＋1場面は本物のAIと対話</span></div><div class="dt"></div></div>
+        <div class="e" style="--c:var(--sl);--k:3"><div class="tm">15:54</div><div class="bx"><b>イラスト9点・紹介動画</b><span>旅程マップのイラスト版と95秒の動画</span></div><div class="dt"></div></div>
+        <div class="e hi" style="--c:var(--tc);--k:4"><div class="tm">16:09</div><div class="bx"><b>「チープ」→試し打ち</b><span>3案を出させ、2場面だけ動画化（約240円）</span></div><div class="dt"></div></div>
+        <div class="e" style="--c:var(--sl);--k:5"><div class="tm">16:21</div><div class="bx"><b>動画版の完成</b><span>イラストを動画生成AIで動かした95秒</span></div><div class="dt"></div></div>
+        <div class="e after" style="--c:var(--gr);--k:6"><div class="tm">17:34〜</div><div class="bx"><b>商談後</b><span>好評。お礼メール・デモ動画・Salesforce登録・メール監視まで同日中</span></div><div class="dt"></div></div>
+      </div>
+      <div class="sum">
+        <div class="card"><span class="l">この間のボスの指示</span><span class="v">7<em>回</em></span></div>
+        <div class="card"><span class="l">判断から動画版の完成まで</span><span class="v">84<em>分</em></span></div>
+        <div class="card"><span class="l">準備〜商談後の対応全体の実稼働</span><span class="v">1.9<em>時間</em></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="fn">出典：Mimir/sessions/ bf5110d3（10/12 17:41〜10/14）。時刻は元ログ（jsonl）で確認。先方名・サービス名はNDAの条項に配慮して伏せています</div>
+  <aside class="notes">前日の夜に作った資料を、当日私が自分で先方のサイトと診断を確かめたうえで「これでは決まらない」と判断しました。そこから84分で、調査・資料・動くアプリ・イラスト・紹介動画までを作り直しています。※商談開始時刻との関係は当日の記憶で補足してください。</aside>
+</section>
+<section class="slide">
+  <div class="hd"><div class="lb">CASE 04 ／ 生のやり取り</div><h2>解像度の引き上げと試し打ちでの品質判断</h2></div>
+  <div class="body" style="top:170px">
+    <div class="lg">
+      <div class="chat">
+        <div class="bb boss" data-step="1"><span class="n">1</span><span class="who">ボス　10/13 14:57</span>提案内容に目を通した。同時に、〔先方サービス〕がどんなものかをWEBサイト含め自分の目で確認をした。結論、今の提案資料では決まらないと認識。…サブエージェントをたてるなどで、シードテックなりの市場調査、ペルソナ定義を資料化したい。</div>
+        <div class="bb ai" data-step="1"><span class="who">Mimir　15:08</span>資料を「1,000万円でPoC開発と検証伴走まで」の構成に作り直しました（16枚）。会話型の家族診断プロトタイプと、調査メモ2本もできています。</div>
+        <div class="bb boss" data-step="2"><span class="n">2</span><span class="who">ボス　15:31</span>診断だけでなく、旅の予定を立てるところから旅を終えるまでずっと一緒にいるAIガイドみたいなもの…そのうちの１つのユーザーストーリーを、実際にAIに繋いで自由対話でやり取りができるような形で。</div>
+        <div class="bb boss" data-step="3"><span class="n">3</span><span class="who">ボス　16:09</span>ちょっとアニメーションの各素材がチープな印象で、これだと出せなさそう。何かアイディアないかな？</div>
+        <div class="bb ai" data-step="3"><span class="who">Mimir　16:10</span>案A：今のイラストをAIで動画にする（推奨）…2場面だけ試し打ちするところから始めるのが良いと考えます。数百円で「出せる品質か」がすぐ判断できます。</div>
+        <div class="bb boss" data-step="4"><span class="who">ボス　16:10 → 16:13</span>案Aで2場面試してみて ／ めちゃくちゃよくなった。これで進めて。</div>
+      </div>
+      <div class="why">
+        <div class="card fr" data-step="1"><div class="n">1</div><div><div class="lb2">見る</div><h4>自分の目で確かめてから判断</h4><p>AIの資料を鵜呑みにせず、先方サイトと診断を自分で体験して「決まらない」と判断</p></div></div>
+        <div class="card fr" data-step="1"><div class="n">2</div><div><div class="lb2">渡す</div><h4>並行で調べさせる</h4><p>複数のAI（サブエージェント）に市場・ペルソナ・競合を同時に調べさせる</p></div></div>
+        <div class="card fr" data-step="2"><div class="n">3</div><div><div class="lb2">詰める</div><h4>全部ではなく1場面を本物に</h4><p>画面は遷移だけ、1つのユーザーストーリーだけ本物のAIにつなぐ。体験として伝わる最小限</p></div></div>
+        <div class="card fr" data-step="3"><div class="n">4</div><div><div class="lb2">見る</div><h4>違和感→案出し→小さく試す</h4><p>「チープ」と感じたら原因と案を出させ、約240円の試し打ちで判断してから全体に</p></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="fn">出典：Mimir/sessions/ bf5110d3。抜粋は原文のまま（…は中略、〔〕は伏せ字）。全体では10/12〜10/17の6日間・ボスの入力50回・実稼働5.8時間</div>
+  <aside class="notes">「大手が競合なら、圧倒的な解像度の高さとスピードで勝負する」と考えていました。全部を作り込まず、1場面だけ本物のAIにつなぐのがコツです。動画は「チープ」と感じた時点で案を出させ、240円で試してから全体に広げています。</aside>
+</section>
+
+<!-- ===== CASE 05 メール監視 ===== -->
+<section class="slide">
+  <div class="hd"><div class="lb">CASE 05 ／ おまけ</div><h2>一言の指示で動く毎時のメール監視</h2></div>
+  <div class="body">
+    <div class="lg" style="grid-template-columns:1.25fr 1fr">
+      <div class="chat">
+        <div class="bb boss" data-step="1"><span class="n">1</span><span class="who">ボス　10/13 19:00</span>1時間ごとにメールを監視して、〔先方担当者〕から返信と資料の送付があれば次の処理を進めてほしい。</div>
+        <div class="bb ai" data-step="1"><span class="who">Mimir　19:01</span>1時間ごとに監視する定期タスクを作りました。…届いたときだけ、Slack #mimir-inbox に通知します。メールの送信、Salesforceの更新はしません。</div>
+        <div class="bb sys" data-step="2">―― 夜22:58に先方からNDAと資料が届く ――</div>
+        <div class="bb ai" data-step="2"><span class="who">Mimir　10/14 09:40（自動）</span>新着メールが2件届いていたため、受領物の保存と下準備まで行いました。送信はしていません。…NDA確認メモ／資料サマリー／Gmail下書き／Salesforceの追記案（未更新）…ボスに判断してほしいこと：1. NDAを締結するか…</div>
+      </div>
+      <div>
+        <div class="kp sm" style="grid-template-columns:1fr 1fr;height:auto">
+          <div class="card kc pop" data-step="3" style="--c:var(--sl)"><div class="l">自動で動いた回数</div><div class="v"><span class="num" data-count="103">103</span><span class="u">回</span></div><div class="s">8日間・毎時</div></div>
+          <div class="card kc pop" data-step="3" style="--c:var(--tc)"><div class="l">先方メールの検知</div><div class="v"><span class="num" data-count="7">7</span><span class="u">回</span></div><div class="s">通知は計16回</div></div>
+          <div class="card kc pop" data-step="3" style="--c:var(--gr)"><div class="l">ボスの操作</div><div class="v"><span class="num" data-count="2">2</span><span class="u">回</span></div><div class="s">指示と初回実行のみ</div></div>
+          <div class="card kc pop" data-step="3" style="--c:var(--oc)"><div class="l">空振りは通知しない</div><div class="v"><span class="num" data-count="82">82</span><span class="u">回</span></div><div class="s">新着なしの回</div></div>
+        </div>
+        <div class="def" data-step="4"><b>守る：</b>送信しない／Salesforceは更新しない／受領物はGit管理外／処理済みは二重に扱わない／月末で継続を確認</div>
+      </div>
+    </div>
+  </div>
+  <div class="fn">出典：Mimir/sessions/ bf5110d3（設定）、【毎時】メール監視の自動実行ログ103件。先方名は伏せています</div>
+  <aside class="notes">商談後の一言で、1分後に毎時の監視ができています。夜中に届いたNDAを、翌朝には読んで、確認メモと返信の下書きまで用意していました。送信やSalesforceの更新はしない、という線を最初に引いています。</aside>
+</section>
+
+<!-- ===== CASE 06 社内動画 ===== -->
+<section class="slide sec">
+  <div class="bigno">06</div>
+  <div class="tx"><div class="k2">CASE 06 ／ 見る・守る</div><div class="t2">1人とAIで回す社内動画の制作</div><div class="s2">台本・声・映像・検品まで。人がやるのは承認と通し視聴</div><div class="bar2"></div></div>
+  <div class="pg"><span class="done">01 ゼロベース</span><span class="done">02 ログ蓄積</span><span class="done">03 見積</span><span class="done">04 初回商談</span><span class="done">05 メール監視</span><span class="cur">06 動画</span></div>
+  
+</section>
+<section class="slide">
+  <div class="hd"><div class="lb">CASE 06 ／ 課題と対策</div><h2>7名体制の動画制作から1人とAIの制作へ</h2></div>
+  <div class="body">
+    <div class="ps">
+      <div class="card fl" data-step="1" style="--c:var(--tc)"><span class="tg">課題</span><h3>予算ゼロでの制作継続</h3><p>前年は約7名で年100本近くの教材動画を制作。今期は予算がなく、同じ作り方では止まる</p></div>
+      <div class="ar" data-step="2"><svg viewBox="0 0 48 48"><path d="M8 24h30M28 13l11 11-11 11"/></svg></div>
+      <div class="card fl" data-step="2" style="--c:var(--sl)"><span class="tg">対策</span><h3>台本から共有までのAI一貫制作</h3><ul><li>映像はコードで生成（編集ソフト不要）</li><li>声は高品質なAI音声をサンプル比較で選定</li><li>数字・固有名詞の読みをひらがなで全数点検</li></ul></div>
+      <div class="ar" data-step="3"><svg viewBox="0 0 48 48"><path d="M8 24h30M28 13l11 11-11 11"/></svg></div>
+      <div class="card fl res" data-step="3" style="--c:var(--gr)"><span class="tg">結果</span><h3>6分の解説動画を含む社内動画群</h3><p>今日流した「ClaudeとClaude Codeの違い」もこの仕組みで制作。商談用の紹介動画（CASE 04）にも転用</p></div>
+    </div>
+    <div class="flow" data-step="4" style="--c:var(--tc)">
+      <div class="fn2"><span class="ix">01</span><b>台本</b><span>目的・対象・見た後の行動から</span></div><div class="fx"></div>
+      <div class="fn2"><span class="ix">02</span><b>AI音声</b><span>読みはひらがなで点検</span></div><div class="fx"></div>
+      <div class="fn2"><span class="ix">03</span><b>映像</b><span>コードで生成</span></div><div class="fx"></div>
+      <div class="fn2"><span class="ix">04</span><b>3層の検品</b><span>3連続不合格で自動停止</span></div><div class="fx"></div>
+      <div class="fn2 hl"><span class="ix">05</span><b>人が通し視聴</b><span>承認して共有</span></div>
+    </div>
+  </div>
+  <aside class="notes">昨年は7名体制で100本近く作っていた教材動画を、1人とAIで回せる形にしました。今日流した動画もこの仕組みで作っています。</aside>
+</section>
+<section class="slide">
+  <div class="hd"><div class="lb">CASE 06 ／ ビフォー・アフター</div><h2>却下した音声と採用した音声の比較</h2></div>
+  <div class="body">
+    <div class="ba">
+      <div class="card fl" data-step="1"><h3>8月：macOS内蔵の読み上げ</h3><p>「ナレーションの品質が悪すぎる。この手法は却下で」</p><video src="assets/before-say.mp4" controls preload="metadata"></video></div>
+      <div class="card fr" data-step="1" style="border:3px solid var(--tc)"><h3>10月：AI音声（声はサンプル比較で選定）</h3><p>参考動画をもとに調べさせ、10本のサンプルから耳で選んだ声</p><video src="assets/after-gemini.mp4" controls preload="metadata"></video></div>
+    </div>
+  </div>
+  <aside class="notes">左が8月に却下した版、右が10月の版です。冒頭の10秒ずつだけ聴き比べます。</aside>
+</section>
+<section class="slide withmet">
+  <div class="hd"><div class="lb">CASE 06 ／ 生のやり取り</div><h2>却下から声の選定・読みの全数点検まで</h2></div>
+  <div class="met"><div><span class="l">ボスの入力</span><span class="v"><span data-count="64">64</span><em>回</em></span><span class="s">3セッション（分岐を除く）</span></div><div><span class="l">期間</span><span class="v">7/20〜10/5</span><span class="s">断続的に</span></div><div><span class="l">実稼働</span><span class="v"><span data-count="5.6" data-dec="1">5.6</span><em>時間</em></span><span class="s">10分以上の空白を除く</span></div></div>
+  <div class="body">
+    <div class="lg">
+      <div class="chat">
+        <div class="bb boss" data-step="1"><span class="n">1</span><span class="who">ボス　8/5 12:47</span>ナレーションの品質が悪すぎる。この手法は却下で。人が喋ってるレベルで抑揚や表現、間などが自然なナレーションにしたい。</div>
+        <div class="bb boss" data-step="2"><span class="n">2</span><span class="who">ボス　9/30 17:05</span>macOS内蔵音声は品質がマジで駄目なので今後も選択肢からは一切除外で。この動画で音声関連のAIの情報があってクオリティがすごく高いと思った。調べて採用できないかな。</div>
+        <div class="bb ai" data-step="3"><span class="who">Mimir　10/2 11:09</span>はっきりAIだと分かる加工のサンプルを5方式作りました。それぞれ女性と男性の2つの声にかけ、計10本です。</div>
+        <div class="bb boss" data-step="3"><span class="who">ボス　11:24</span>「E_Alnilam_3_ロボット.m4a」でいきたい。</div>
+        <div class="bb boss" data-step="4"><span class="n">3</span><span class="who">ボス　10/5 00:36</span>重複を「じゅうふく」と読んでしまっている。…3:18あたり、「ボス」のことを「どす」と発音してる。</div>
+        <div class="bb ai" data-step="4"><span class="who">Mimir</span>ご指摘の4点を直し…ボスに見つけていただく前に、全45台詞の読みをひらがなで点検しました。その結果、さらに3か所を直しています。</div>
+      </div>
+      <div class="why">
+        <div class="card fr" data-step="1"><div class="n">1</div><div><div class="lb2">見る</div><h4>ダメなものは即却下し、基準を言葉に</h4><p>「人が喋ってるレベル」と、目指す水準を具体的に示す</p></div></div>
+        <div class="card fr" data-step="2"><div class="n">2</div><div><div class="lb2">育てる</div><h4>却下を恒久ルールに</h4><p>「今後も選択肢から一切除外」。同じ提案を二度とさせない</p></div></div>
+        <div class="card fr" data-step="3"><div class="n">3</div><div><div class="lb2">見る</div><h4>耳で選ぶのは人</h4><p>AIは音を聴けない。サンプルを並べさせ、判断は人が担う</p></div></div>
+        <div class="card fr" data-step="4"><div class="n">4</div><div><div class="lb2">育てる</div><h4>指摘を全体点検に広げる</h4><p>4点の指摘から、全台詞の読み点検を標準手順に</p></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="fn">出典：Mimir/sessions/ 4ce066c1（8/5）、a51d5a14（9/30〜10/5）。日付は元ログ（jsonl）で確認。抜粋は原文のまま（…は中略）</div>
+  <aside class="notes">AIは音を聴けません。だから声の良し悪しは人が判断します。そのかわり、4つ指摘したら全45台詞を自分で点検するところまでは、AIに任せています。</aside>
+</section>
+
+<!-- ================= ライブ実践 ================= -->
+<section class="slide sec">
+  <div class="bigno" style="font-size:300px;top:200px">LIVE</div>
+  <div class="tx"><div class="k2">LIVE ／ 25 MIN</div><div class="t2">ライブ実践</div><div class="s2">皆さんの業務を1つ、その場でAIエージェントに任せます</div><div class="bar2"></div></div>
+  
+  <aside class="notes">ここからは実践です。誰か、今週やらないといけない仕事を1つください。</aside>
+</section>
+
+<section class="slide">
+  <div class="hd"><div class="lb">LIVE ／ 進め方</div><h2>ライブ実践の進め方</h2></div>
+  <div class="body">
+    <div class="steps">
+      <div class="card fl" data-step="1" style="--c:var(--tc)"><div class="o">1</div><h4>お題をもらう</h4><p>今週中にやる必要がある、実在の仕事を1つ（提案準備・議事録から次アクション・社内資料など）</p></div>
+      <div class="card fl" data-step="2" style="--c:var(--sl)"><div class="o">2</div><h4>詰める</h4><p>いきなり「作って」と言わない。目的・読み手・ゴール・使ってよい材料を、AIに質問させながら固める</p></div>
+      <div class="card fl" data-step="3" style="--c:var(--gr)"><div class="o">3</div><h4>渡す</h4><p>仕事の単位で任せる。調べる・作る・確かめるまでを一度に</p></div>
+      <div class="card fl" data-step="4" style="--c:var(--oc)"><div class="o">4</div><h4>見る</h4><p>根拠はどこか／推測を事実にしていないか／読み手に合っているか。違和感を言葉にして差し戻す</p></div>
+      <div class="card fl" data-step="5" style="--c:var(--tc)"><div class="o">5</div><h4>育てる</h4><p>差し戻した内容を、次回から効くルールとしてAIに残させる</p></div>
+    </div>
+  </div>
+  <div class="fn">※画面共有は新しいセッションで始め、サイドバーは閉じた状態で行います</div>
+  <aside class="notes">お題が出なかった場合の予備のお題を用意しています。</aside>
+</section>
+
+<!-- 持ち帰り -->
+<section class="slide">
+  <div class="hd"><div class="lb">TAKEAWAY ／ 持ち帰り</div><h2>明日から始める最初の一歩</h2></div>
+  <div class="body">
+    <div class="steps">
+      <div class="card fl" data-step="1" style="--c:var(--oc)"><div class="o">A</div><h4>まだ使っていない人</h4><p>オンボーディング用のmdファイルでClaude Code（デスクトップ版）をセットアップし、自分の業務を1つ任せる</p></div>
+      <div class="card fl" data-step="1" style="--c:var(--sl)"><div class="o">B</div><h4>使い始めている人</h4><p>今週AIに言った指摘を3つ思い出し、CLAUDE.mdかメモリにルールとして残させる</p></div>
+      <div class="card fl" data-step="1" style="--c:var(--tc)"><div class="o">C</div><h4>回せている人</h4><p>毎週・毎月やっている業務を1つ選び、手順書（スキル）にして、呼ぶだけで回る状態にする</p></div>
+    </div>
+    <div class="band" data-step="2">AIに<span class="g">質問する</span>のではなく、<span class="g">仕事を任せて育てる</span></div>
+  </div>
+  <aside class="notes">今日から、どれか1つだけやってください。</aside>
+</section>
+
+</div>
+<div class="nav" id="nav"></div>
+<script>
+(function(){
+  var stage=document.getElementById('stage'),slides=[].slice.call(document.querySelectorAll('.slide')),i=0,st=0;
+  var ALL=new URLSearchParams(location.search).has('all');
+  if(ALL)document.body.classList.add('all');
+  function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='translate(-50%,-50%) scale('+s+')'}
+  addEventListener('resize',fit);fit();
+
+  slides.forEach(function(s,k){
+    if(s.classList.contains('cover')||s.classList.contains('raw'))return;
+    if(s.classList.contains('msg')){s.insertAdjacentHTML('beforeend','<img class="mlogo" src="assets/seedtech-logo-white-hi.png" alt="">');return}
+    s.insertAdjacentHTML('beforeend','<img class="logo" src="assets/seedtech-logo-ink-hi.png" alt=""><div class="ft"><span>SEED TECH AI AGENT STUDY 2026.10.20</span><span>'+String(k+1).padStart(2,'0')+'</span></div>');
+  });
+
+  document.querySelectorAll('.speed').forEach(function(sp){var n=+sp.dataset.lines,h='';
+    for(var k=0;k<n;k++){var top=(k*53.7+17)%100,w=10+((k*37)%22),dur=2.6+((k*13)%10)/4,dl=-((k*29)%40)/10;
+      h+='<i style="top:'+top.toFixed(1)+'%;width:'+w+'%;animation-duration:'+dur.toFixed(2)+'s;animation-delay:'+dl+'s'+(ALL?';left:'+((k*41)%80)+'%':'')+'"></i>'}
+    sp.innerHTML=h});
+
+  /* 6段階リング */
+  (function(){
+    var R=document.getElementById('ring');if(!R)return;
+    var NS='http://www.w3.org/2000/svg',cx=470,cy=410,r=300;
+    function el(t,at,par){var e=document.createElementNS(NS,t);for(var k in at)e.setAttribute(k,at[k]);par&&par.appendChild(e);return e}
+    function p(rr,deg){var a=deg*Math.PI/180;return [cx+rr*Math.sin(a),cy-rr*Math.cos(a)]}
+    var N=[['詰める','#C75D3F',1],['渡す','#4F6475',0],['つなぐ','#5A7A4E',0],['見る','#C75D3F',1],['守る','#4F6475',0],['育てる','#C75D3F',1]];
+    N.forEach(function(n,k){var a1=k*60+8,a2=k*60+52,s=p(r,a1),e=p(r,a2),len=Math.PI*2*r*44/360;
+      el('path',{d:'M'+s[0]+' '+s[1]+' A'+r+' '+r+' 0 0 1 '+e[0]+' '+e[1],fill:'none',stroke:n[2]?'#C75D3F':'#CFC6BA','stroke-width':14,'stroke-linecap':'round','class':'seg',style:'--len:'+len.toFixed(0)+';--i:'+k},R);
+      var a3=k*60+56,t=p(r,a3);var ar=el('path',{d:'M-10 -9 L6 0 L-10 9 Z',fill:n[2]?'#C75D3F':'#CFC6BA','class':'seg',style:'--len:60;--i:'+k},R);ar.setAttribute('transform','translate('+t[0]+' '+t[1]+') rotate('+(a3)+')');});
+    N.forEach(function(n,k){var c=p(r,k*60),g=el('g',{'class':'nd',style:'--i:'+k},R);
+      el('circle',{cx:c[0],cy:c[1],r:78,fill:n[2]?n[1]:'#fff',stroke:n[1],'stroke-width':5},g);
+      var t=el('text',{x:c[0],y:c[1]+12,'text-anchor':'middle',fill:n[2]?'#fff':'#241E18','font-size':34,'font-weight':900},g);t.textContent=n[0];
+      var o=el('text',{x:c[0],y:c[1]-30,'text-anchor':'middle',fill:n[2]?'rgba(255,255,255,.8)':n[1],'font-size':18,'font-weight':700,'font-family':'Inter'},g);o.textContent='0'+(k+1);});
+    el('circle',{cx:cx,cy:cy,r:150,fill:'#1F1A16'},R);
+    var t1=el('text',{x:cx,y:cy-6,'text-anchor':'middle',fill:'#fff','font-size':40,'font-weight':900},R);t1.textContent='1つの仕事';
+    var t2=el('text',{x:cx,y:cy+40,'text-anchor':'middle',fill:'#E9A383','font-size':22,'font-weight':700},R);t2.textContent='回すほど精度が上がる';
+  })();
+
+  function maxStep(n){var m=0;slides[n].querySelectorAll('[data-step]').forEach(function(e){m=Math.max(m,+e.dataset.step)});return m}
+  function count(el){var to=+el.dataset.count,t0=null,dec=+(el.dataset.dec||0),fmt=function(v){return dec?v.toFixed(dec):Math.round(v).toLocaleString('ja-JP')};
+    if(ALL){el.textContent=fmt(to);return}
+    function f(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/1200),e=1-Math.pow(1-p,3);el.textContent=fmt(to*e);if(p<1)requestAnimationFrame(f)}requestAnimationFrame(f)}
+  function apply(){
+    var s=slides[i],seq=0;
+    s.querySelectorAll('[data-step]').forEach(function(e){
+      var on=+e.dataset.step<=st,was=e.classList.contains('in');
+      if(on&&!was&&!ALL&&!e.parentElement.closest('[data-step]:not(.in)')){var dl=seq*0.12;seq++;e.style.transitionDelay=dl+'s';e.style.setProperty('--sd',dl+'s');
+        e.classList.add('in');setTimeout(function(){e.querySelectorAll('[data-count]').forEach(count)},dl*1000);return}
+      if(!on){e.style.transitionDelay='0s'}
+      e.classList.toggle('in',on);
+      if(on&&(!was||ALL))e.querySelectorAll('[data-count]').forEach(count);
+    });
+    s.querySelectorAll('.slide > .met [data-count]').forEach(function(el){if(!el.dataset.done){el.dataset.done=1;count(el)}});
+    document.getElementById('nav').textContent=(i+1)+' / '+slides.length+'  ·  '+st+'/'+maxStep(i);
+    try{history.replaceState(null,'','#'+(i+1))}catch(e){}
+  }
+  function show(n,s){
+    i=Math.max(0,Math.min(slides.length-1,n));slides.forEach(function(x,k){x.classList.toggle('on',k===i)});
+    slides[i].querySelectorAll('[data-step]').forEach(function(e){e.classList.remove('in')});
+    slides[i].querySelectorAll('[data-done]').forEach(function(e){delete e.dataset.done});
+    slides.forEach(function(x){x.classList.remove('hdgo')});void slides[i].offsetWidth;slides[i].classList.add('hdgo');
+    var fr=slides[i].querySelector('iframe[data-src]');if(fr){fr.onload=function(){try{var d=fr.contentWindow.__deck;d.show(+fr.dataset.page-1,99)}catch(e){}};fr.src=fr.dataset.src+'?r='+Date.now()+'#'+fr.dataset.page}
+    st=ALL?maxStep(i):(s||0);apply()}
+  function next(){if(st<maxStep(i)){st++;apply()}else if(i<slides.length-1)show(i+1)}
+  function prev(){if(st>0){st--;apply()}else if(i>0)show(i-1,maxStep(i-1))}
+  var h=parseInt((location.hash||'').slice(1),10);show(isNaN(h)?0:h-1);
+  addEventListener('keydown',function(e){
+    if(['ArrowRight',' ','PageDown','Enter'].indexOf(e.key)>=0){e.preventDefault();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp')prev();
+    else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);
+    else if(e.key==='f'||e.key==='F'){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}
+    else if(e.key==='r'||e.key==='R')show(i);
+  });
+  addEventListener('click',function(e){if(e.target.closest('a,video'))return;e.clientX>innerWidth/3?next():prev()});
+  window.__deck={show:show,max:maxStep,n:slides.length};
+})();
+</script>
+</body>
+</html>
